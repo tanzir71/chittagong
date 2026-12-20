@@ -70,7 +70,7 @@ const {size,x,z}=S, n=size/4+1, ox=x-size/2, oz=z-size/2, P=world.port, inView=(
   for (const g of P.gates) if (inView(...g.p, 30)) put('gate_house', ...g.p, sideways(...g.dir), 1, QUAY_Y);
   const ships = []; for (const b of P.berths) { const mid = [(b.a[0] + b.b[0]) / 2, (b.a[1] + b.b[1]) / 2]; if (!inView(...mid, 160)) continue;
     for (const p of b.bollards) put('bollard', ...p, 0, 1, QUAY_Y);
-    const there = st.ships?.[b.id] ?? (true ? (b.kind === 'gantry' ? 'feeder' : 'geared_ship') : null); if (there) ships.push({ b, k: there, mid });
+    const there = b.kind === 'gantry' ? 'feeder' : 'geared_ship'; if (there) ships.push({ b, k: there, mid });
     if (b.kind === 'gantry') for (const f of st.cranes?.[b.id] ?? [.28, .68]) { const x = b.a[0] + (b.b[0] - b.a[0]) * f + b.out[0] * -3.5, z = b.a[1] + (b.b[1] - b.a[1]) * f + b.out[1] * -3.5; put('quay_crane', x, z, face(...b.out), 1, QUAY_Y); } }
   { const gate = world.place('gate'); if (inView(...gate.board, 30)) { put('job_board', ...gate.board, Math.PI * .75, 1, QUAY_Y); put('tea_stall', ...gate.stall, Math.PI * .75, 1, QUAY_Y); } }
   for (const p of world.places) { if (p.pontoons) p.pontoons.forEach(([x, z], i) => { if (inView(x, z, 30)) put('pontoon_ghat', x, z, face(-p.ghat.out[0], -p.ghat.out[1]), 1, -.4); });

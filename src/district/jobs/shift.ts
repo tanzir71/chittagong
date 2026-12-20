@@ -105,6 +105,7 @@ export class Shift {
  if(ok){
  const {pay,score,ticket,late}=act.complete(r,this.tally)
  this.note=`${title} · ${pay} taka · +${score} points${late?' · Late, half pay':''}${ticket?' · Won '+ticket+' ticket':''}`
+ try{this.h.storage.setItem('ctg-port.logbook',JSON.stringify(r.logbook))}catch{}
  this.sync();this.h.events.emit('job:done',{title,pay,score})
  }else{
  act.fail(r,{harm});this.note=`${title} · Shift stopped${r.punches>before?' · Pass punched':''}`

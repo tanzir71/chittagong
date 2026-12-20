@@ -24,3 +24,8 @@
 - Lighter holds, loading and trim, bar depths, crossing decisions, night checks, unloading, weighted cyclone tasks, dispatch and weather. Every job type now available. Built, resumed the port bus, reached J-5 and drove without console errors.
 - The river passage and bar legs use timed transfers and decisions. The storm pickup goes straight to a chosen task after its travel time. The reference simulation closes lighter work at Alert 4 and the remaining work at landfall. Storm evacuation is represented by tasks.
 - Next are seasonal weather, the model set, ship traffic and logbook.
+
+## 6. Bring the seasons, night lighting, tide traffic and ship log to the port
+- Added the annual weather cycle, moving rain, floodlight and searchlight, ambient ship arrivals and departures, additional boats, vehicles, landmarks, items and people, and ship records across runs. Opened the logbook and drove at GCB without console errors.
+- Heat haze uses ground fog, and the night scene uses the closest tower. Traffic and ship schedules are local approximations. Models are seeded by map feature and surface so some placements depend on ground clearance. No visual checks yet.
+- Next are audio, offline use, settings, share PNGs, phone controls, detail levels and credits.

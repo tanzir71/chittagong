@@ -1,3 +1,5 @@
+import {populate} from './populate'
+import {weather} from './year'
 import {list,trim,roll,loaded} from '../sim/lighter'
 import {Rig} from './rig'
 import * as T from 'three'
@@ -15,6 +17,8 @@ export class View {
  scene=new T.Scene()
  camera=new T.OrthographicCamera(-1,1,1,-1,1,1400)
  frame={scene:this.scene,camera:this.camera}
+ haze=1
+ flood=new T.PointLight('#fff8ec',0,95)
  sun=new T.DirectionalLight()
  sky=new T.HemisphereLight()
  rig:Rig
@@ -48,7 +52,7 @@ export class View {
  this.kit=new Kit(h.assets);this.rig=new Rig(this.scene,this.kit)
  const {sun,scene,sky}=this
  sun.castShadow=true;sun.shadow.mapSize.setScalar(innerWidth<900?1024:2048);sun.shadow.bias=-.0006;sun.shadow.normalBias=.12
- scene.add(sun,sun.target,sky,this.actor)
+ scene.add(sun,sun.target,sky,this.actor,this.flood)
  const drops=new Float32Array(600*6)
  for(let i=0;i<600;i++){
  const x=hash(i,22)*168-84,y=hash(i,23)*65-10,z=hash(i,24)*168-84
@@ -62,6 +66,8 @@ export class View {
  this.sky.color.set(m.sky);this.sky.groundColor.set(m.ground);this.sky.intensity=m.hemiI
  this.sun.color.set(m.sun);this.sun.intensity=m.sunI
  this.scene.background=new T.Color(m.fog)
+ const water=this.sea.getObjectByName('water') as T.Mesh<T.BufferGeometry,T.ShaderMaterial>|undefined
+ if(water){const u=water.material.uniforms;u.uSunC.value.set(m.sun).multiplyScalar(m.sunI/2.7);u.uHemi.value.set(m.sky).multiplyScalar(m.hemiI/1.75);u.uAmp.value=k==='storm'?1.2:.12}
  U.uTint.value.fromArray(m.tint);U.uFogC.value.set(m.fog)
  }
  async start(p:Player,level:number){
@@ -86,6 +92,7 @@ export class View {
  const r=await this.w.region(x,z,size/2+24,level)
  const dry=batch(this.kit,patch),wet=batch(this.kit,sea),seaY=(level-0.5)*2*CLOCK.springAmpM
  const ships=buildPatch(this.w,r,{x,z,size,people:[{}]},patch,this.mood,dry.put,seaY)
+ populate(this.w,r,x,z,size,dry.put,wet.put)
  const gate=this.w.place('gate')
  if(Math.hypot(x-gate.x,z-gate.z)<size){
  for(const [k,a,b,ry] of [['sardar',2,-3,-1],['docker_woman',-4,-3,.6],['tally_clerk',-2,-7,0],['lasher',-5,1,2],['bicycle',-6,5,1],['rickshaw',10,-12,-1],['stall_keeper',21,-22,2],['bus',29,7,.7]] as const)dry.put(k,gate.x+a,QUAY_Y,gate.z+b,ry)
@@ -93,7 +100,7 @@ export class View {
  await Promise.all(ships.map(async({b,k,mid}:{b:Berth;k:string;mid:number[]})=>{
  const m=await this.kit.get(k),yaw=Math.atan2(...b.dir),d=k==='feeder'?16.25:15
  const a=mid[0]+b.out[0]*d,c=mid[1]+b.out[1]*d
- const hull=new T.Group();hull.name='ship-'+b.id;sea.add(hull)
+ const hull=new T.Group();hull.userData.berth=b;hull.name='ship-'+b.id;sea.add(hull)
  const ship=batch(this.kit,hull)
  ship.put(k,a,0,c,yaw);this.deckHeight.set(b.id,m.getObjectByName('bay_1')!.position.y)
  const pt=new T.Vector3(),axis=new T.Vector3(0,1,0),rows=k==='feeder'?10:8
@@ -120,6 +127,7 @@ export class View {
  if(this.rain.visible)this.rain.position.set(g.p.x-g.r.min%1*5,7-g.r.min%1*18,g.p.z)
  const storm=g.s?.kind==='storm'
  if(storm!==this.storm){this.storm=storm;this.setMood(storm?'storm':'day')}
+ weather(this,g)
  this.lighter.visible=g.p.mode==='lighter';this.mother.visible=g.s?.kind==='load'
  if(this.lighter.visible&&!this.lighter.userData.loading){
  this.lighter.userData.loading=true
@@ -180,7 +188,7 @@ export class View {
  camera.left=-view*aspect/2;camera.right=-camera.left;camera.top=view/2;camera.bottom=-view/2;camera.updateProjectionMatrix()
  const d=view*1.35;Object.assign(sun.shadow.camera,{near:1,far:600,left:-d,right:d,top:d,bottom:-d});sun.shadow.camera.updateProjectionMatrix()
  }
- U.uTime.value=t;U.uFocus.value.set(x,0,z);U.uFog.value.set(view*1.45,view*2.5)
+ U.uTime.value=t;U.uFocus.value.set(x,0,z);U.uFog.value.set(view*1.45*this.haze,view*2.5*this.haze)
  const edge=r.edge(x,z),lean=Math.max(0,view*.4+edge)*.65
  if(lean&&edge<=0){x-=lean*Math.sign(r.edge(x+8,z)-r.edge(x-8,z))*.7;z-=lean*Math.sign(r.edge(x,z+8)-r.edge(x,z-8))*.7}
  camera.position.set(x+350,y+350,z+350);camera.lookAt(x,y,z)

@@ -46,9 +46,12 @@ export class Screens{
  if(!this.saves.saveRun(data))this.warning='Can’t save. Device storage is full.'
  this.last=this.state.min
  }
+ logbook(){
+ try{return JSON.parse(this.h.storage.getItem('ctg-port.logbook')||'[]')}catch{return []}
+ }
  play(data:any){
  const r=data.run
- if(r){Object.assign(this.state,{min:r.min,phase:r.phase,money:r.money,needs:{...r.needs}})}
+ if(r){r.logbook=this.logbook();Object.assign(this.state,{min:r.min,phase:r.phase,money:r.money,needs:{...r.needs}})}
  else {Object.assign(this.state,{min:data.min,phase:data.phase,money:data.money,needs:data.needs});data=data.port}
  this.port.restore(data);this.port.enter({lon:91.806,lat:22.303},'start')
  this.active=true;this.back();this.save()
@@ -66,7 +69,7 @@ export class Screens{
  html=`<div class="title-art"><img class="bg" src="${this.h.assets.url('ctg-port/ui/bg_title.jpg')}" alt=""><img class="dither" src="${this.h.assets.url('ctg-port/ui/dither.png')}" alt=""></div>
  <div class="home col g12"><h1>${logo(innerHeight<540?4:7)}</h1>${title('Chittagong Port · Bangladesh')}${warn}
  ${v?b('resume',`Resume · ${v.stats.jobs} shifts`,'mustard'):''}${b('new','New run',v?'paper':'mustard')}
- <div class="row g8">${b('past','Past runs')}${b('about','About me')}</div>
+ <div class="row g8">${b('logbook','Logbook')}${b('past','Past runs')}${b('about','About me')}</div>
  </div><div class="credit t-body">${GAME.credit}</div>`
  }
  if(mode==='new')html=card('New run',`<div class="row g12"><label>Start in <select id="season">${SEASONS.map(k=>`<option ${k==='spring'?'selected':''}>${k}</option>`).join('')}</select></label>
@@ -75,6 +78,7 @@ export class Screens{
  <label>Seed <input maxlength="32" id="seed" value="${newSeed()}"></label>
  ${body(saved?'Starting replaces your current run.':'A friend can use this seed to get the same jobs.','mut')}
  ${b('start','Start at Gate 1','mustard')}${back}`)
+ if(mode==='logbook')html=card('Ship logbook',this.logbook().map((q:any)=>panel('slot',[4,6],title(safe(q.ship))+body(`Day ${Number(q.day)} · ${safe(q.berth||'Anchorage')} · ${Number(q.moves)} moves`),'col g4')).join('')+(!this.logbook().length?body('Finish a ship job to record her name, berth and cargo moves.','mut'):'')+back)
  if(mode==='about')html=card('About me',`<p>I’m <a href="https://tanziro.com/" target="_blank" rel="noopener">Tanzir Rahman</a>. I make browser games about places and everyday work in Bangladesh.</p><p>At Chittagong Port, the river sets the pace. In High Water you have until the next high tide to get a ship ready to sail.</p>${body('The layout, tides and pay are for the game only.','mut')}${back}`)
  if(mode==='pause'){
  const run=(this.port.save() as any).run
