@@ -1,0 +1,115 @@
+import * as T from 'three'
+import {buildPatch} from './terrain.js'
+import {Kit,batch,clearPatch} from './kit'
+import {U,MOOD,BOX} from './look.js'
+import {hash,QUAY_Y} from '../world/world.js'
+import {MOVE,CLOCK} from '../tuning'
+import type {Host} from '../../district'
+import type {World,Region,Berth} from '../world/types'
+import type {Player} from '../sim/motion'
+
+export class View {
+ scene=new T.Scene()
+ camera=new T.OrthographicCamera(-1,1,1,-1,1,1400)
+ frame={scene:this.scene,camera:this.camera}
+ sun=new T.DirectionalLight()
+ sky=new T.HemisphereLight()
+ kit:Kit
+ patch=new T.Group()
+ sea=new T.Group()
+ actor=new T.Group()
+ body=new T.Group()
+ bike=new T.Group()
+ region!:Region
+ busy=false
+ centre={x:Infinity,z:Infinity,view:0,level:0}
+ width=0; height=0
+ viewM=50
+ mood=MOOD.day
+ constructor(readonly h:Host,readonly w:World){
+ this.kit=new Kit(h.assets)
+ const {sun,scene,sky}=this
+ sun.castShadow=true;sun.shadow.mapSize.setScalar(innerWidth<900?1024:2048);sun.shadow.bias=-.0006;sun.shadow.normalBias=.12
+ scene.add(sun,sun.target,sky,this.actor)
+ this.setMood('day')
+ }
+ setMood(k:keyof typeof MOOD){
+ const m=this.mood=MOOD[k]
+ this.sky.color.set(m.sky);this.sky.groundColor.set(m.ground);this.sky.intensity=m.hemiI
+ this.sun.color.set(m.sun);this.sun.intensity=m.sunI
+ this.scene.background=new T.Color(m.fog)
+ U.uTint.value.fromArray(m.tint);U.uFogC.value.set(m.fog)
+ }
+ async start(p:Player,level:number){
+ await this.kit.init()
+ await Promise.all([this.rebuild(p,level,MOVE.footViewM),this.dress(p)])
+ }
+ async dress(p:Player){
+ const [human,bike]=await Promise.all([this.kit.get(p.who),this.kit.get('bicycle')])
+ this.actor.clear();this.body=human.clone();this.bike=bike.clone();this.body.scale.setScalar(MOVE.eyeM);this.actor.add(this.body,this.bike)
+ }
+ async rebuild(p:Player,level:number,view:number){
+ if(this.busy)return
+ this.busy=true
+ const x=Math.round(p.x/8)*8,z=Math.round(p.z/8)*8,size=Math.ceil((view*Math.max(2.9,innerWidth/innerHeight*1.6)+96)/16)*16
+ const patch=new T.Group(),sea=new T.Group()
+ try{
+ const r=await this.w.region(x,z,size/2+24,level)
+ const dry=batch(this.kit,patch),wet=batch(this.kit,sea),seaY=(level-0.5)*2*CLOCK.springAmpM
+ const ships=buildPatch(this.w,r,{x,z,size,people:[{}]},patch,this.mood,dry.put,seaY)
+ const gate=this.w.place('gate')
+ if(Math.hypot(x-gate.x,z-gate.z)<size){
+ for(const [k,a,b,ry] of [['sardar',2,-3,-1],['docker_woman',-4,-3,.6],['tally_clerk',-2,-7,0],['lasher',-5,1,2],['bicycle',-6,5,1],['rickshaw',10,-12,-1],['stall_keeper',21,-22,2],['bus',29,7,.7]] as const)dry.put(k,gate.x+a,QUAY_Y,gate.z+b,ry)
+ }
+ await Promise.all(ships.map(async({b,k,mid}:{b:Berth;k:string;mid:number[]})=>{
+ const m=await this.kit.get(k),yaw=Math.atan2(...b.dir),d=k==='feeder'?16.25:15
+ const a=mid[0]+b.out[0]*d,c=mid[1]+b.out[1]*d
+ wet.put(k,a,0,c,yaw)
+ const pt=new T.Vector3(),axis=new T.Vector3(0,1,0),rows=k==='feeder'?10:8
+ for(let i=0;i<7;i++){
+ const sock=m.getObjectByName('bay_'+i);if(!sock)continue
+ sock.getWorldPosition(pt).applyAxisAngle(axis,yaw)
+ for(let j=0;j<rows;j++){
+ const offset=(j-(rows-1)/2)*2.5
+ for(let t=0;t<Math.round((rows===10?3:1)+(hash(i,j,b.a[0]|0)-.5)*2);t++)
+ wet.put('container_40',a+pt.x+b.out[0]*offset,pt.y+.3+t*2.62,c+pt.z+b.out[1]*offset,yaw,1,BOX[Math.floor(hash(i,j,t+31)*BOX.length)])
+ }
+ }
+ }))
+ const water=patch.getObjectByName('water');if(water){water.position.y=0;sea.add(water)}
+ patch.add(sea);await Promise.all([dry.flush(),wet.flush()])
+ this.region=r;this.centre={x,z,view,level}
+ clearPatch(this.patch);this.patch=patch;this.sea=sea;this.scene.add(patch)
+ }finally{this.busy=false}
+ }
+ draw(p:Player,a:number,t:number,level:number){
+ const c=this.centre,x=p.px+(p.x-p.px)*a,z=p.pz+(p.z-p.pz)*a,r=this.region,view=p.mode==='bike'?MOVE.rideViewM:MOVE.footViewM
+ if(!this.busy&&(Math.hypot(c.x-x,c.z-z)>MOVE.refreshM||Math.abs(c.level-level)>MOVE.tideStep||c.view!==view))void this.rebuild(p,level,view)
+ const riding=p.mode==='bike'
+ const y=r.isPort(x,z)?QUAY_Y:Math.max(r.height(x,z),r.edge(x,z)>0?2.2:0)
+ this.sea.position.y=(level-.5)*2*CLOCK.springAmpM
+ this.actor.position.set(x,y+.14,z);this.actor.rotation.y=p.angle
+ this.bike.visible=riding;this.body.position.y=riding?.15:Math.abs(Math.sin(p.stride))*.08
+ const l=this.body.getObjectByName('leg_l'),rr=this.body.getObjectByName('leg_r')
+ if(l&&rr){l.rotation.x=Math.sin(p.stride)*.45;rr.rotation.x=-l.rotation.x}
+ this.follow(x,y,z,p,view,t)
+ return this.frame
+ }
+ follow(x:number,y:number,z:number,p:Player,view:number,t:number){
+ const {camera,sun,mood:m}=this,r=this.region,canvas=this.h.renderer.domElement
+ const aspect=canvas.width/canvas.height
+ if(this.width!==canvas.width||this.height!==canvas.height||this.viewM!==view){
+ this.width=canvas.width;this.height=canvas.height;this.viewM=view
+ camera.left=-view*aspect/2;camera.right=-camera.left;camera.top=view/2;camera.bottom=-view/2;camera.updateProjectionMatrix()
+ const d=view*1.35;Object.assign(sun.shadow.camera,{near:1,far:600,left:-d,right:d,top:d,bottom:-d});sun.shadow.camera.updateProjectionMatrix()
+ }
+ U.uTime.value=t;U.uFocus.value.set(x,0,z);U.uFog.value.set(view*1.45,view*2.5)
+ const edge=r.edge(x,z),lean=Math.max(0,view*.4+edge)*.65
+ if(lean&&edge<=0){x-=lean*Math.sign(r.edge(x+8,z)-r.edge(x-8,z))*.7;z-=lean*Math.sign(r.edge(x,z+8)-r.edge(x,z-8))*.7}
+ camera.position.set(x+350,y+350,z+350);camera.lookAt(x,y,z)
+ const res=sun.shadow.mapSize.x/(view*2.7)
+ x=Math.round(x*res)/res;z=Math.round(z*res)/res
+ sun.target.position.set(x,0,z);sun.position.set(x+m.dir[0]*220,m.dir[1]*220,z+m.dir[2]*220)
+ }
+ dispose(){clearPatch(this.patch);this.kit.dispose();this.sun.shadow.dispose();this.scene.clear()}
+}

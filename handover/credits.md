@@ -1,0 +1,30 @@
+# Credits and licences
+
+Show the short line on the title screen and the full list on the credits screen.
+
+**Title screen:** Map: OpenStreetMap and Overture Maps, ESA WorldCover, EC JRC/Google, Mapzen terrain
+
+## Map data
+
+- Roads, rail, water and land use: © OpenStreetMap contributors, through Overture Maps, available under the Open Database License (ODbL). https://www.openstreetmap.org/copyright
+- Overture Maps Foundation, release 2026-12-16.0, transportation and base themes (segment, water, land, land_use, infrastructure), ODbL. https://overturemaps.org
+- Land cover: © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, CC BY 4.0
+- Surface water: Source: EC JRC/Google, Global Surface Water, used for the low and high tide lines
+- Terrain: Mapzen terrain tiles, which include data from SRTM and other public sources. Attribution as listed at https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+
+The baked world in `public/ctg-port/world` is a derived database of OpenStreetMap and Overture data, so it stays under ODbL: keep the credit line, and if anyone asks for the data, the files are already open in the repo.
+
+## Port layout
+
+Berths, yard blocks and sheds are placed by `handover/tools/map/port.py` along the real quay line. They are a game layout, not survey data. Ship names are invented.
+
+## Type, icons, code
+
+- Type: Jersey 10 and Jersey 15 by Sarah Cadigan-Fried, Anek Bangla by Ek Type, under the SIL Open Font License
+- Icons: pixelarticons by Gerrit Halfmann, MIT. box, tide, pass, tea, radio and ticket drawn for this game
+- Three.js, MIT
+- Models: made for this game and the Bangladesh kit with Blender 5.3 (`bpy`)
+
+## Music and sounds
+
+Add each one with its licence in milestone 7.
