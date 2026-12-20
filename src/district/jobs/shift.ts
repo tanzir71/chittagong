@@ -1,3 +1,4 @@
+import {craneStart,dispatch,lift,sail} from '../sim/cranes'
 import {Traffic} from '../sim/traffic'
 import {prepare,work,shop,freeRide} from '../sim/industry'
 import type {Host} from '../../district'
@@ -48,7 +49,7 @@ export class Shift {
  board(){
  const r=this.r
  r.siteId=nearest(this.w,this.p).id
- this.offers=offersFor(this.sites,r).filter(j=>['lash','haul','sampan','deliver','rail','stack'].includes(j.type))
+ this.offers=offersFor(this.sites,r).filter(j=>['lash','haul','sampan','deliver','rail','stack','hook','turnround'].includes(j.type))
  this.page='board';this.selected=0;this.dirty=true
  }
  menu(){
@@ -57,7 +58,7 @@ export class Shift {
  if(this.pressed('close')){this.page='';return}
  if(this.page==='board'){
  if(this.pressed('rest')){act.reroll(r);this.board();return}
- for(let j=0;j<this.offers.length;j++)if(this.pressed(String(j+1)))this.selected=j
+ for(let j=0;j<this.offers.length;j++)if(this.pressed(String(j+1))){this.selected=j;this.dirty=true}
  if(this.pressed('act')||this.pressed('enter')){
  act.take(r,this.offers[this.selected]);this.page='';this.tally=clean();this.begin()
  }
@@ -67,7 +68,7 @@ export class Shift {
  const s=this.s!,r=this.r,j=r.job!,p=this.p,b=this.berth
  this.aim=null;this.hint='';this.target='';this.note=''
  if(s.kind==='go'){this.aim=s;this.target=STAGE.go(s)}
- prepare(this,s)
+ prepare(this,s);craneStart(this)
  if(s.kind==='lash'){
  r.sim=lash.newDeck({seed:j.id,heat:j.heat,gang:r.aboard.gang,rain:j.twists.includes('rain'),night:clockOf(r).night,lamp:!!r.tools.headlamp,gloves:toolAdds(r,'gloves')})
  Object.assign(r.sim,{cursor:0,auto:false})
@@ -95,7 +96,7 @@ export class Shift {
  }
  finish(ok:boolean,harm=false){
  const r=this.r,j=r.job!,title=TITLE[j.type](j),p=this.p
- if(p.mode==='deck'){const a=this.pickup();warp(p,a.x,a.z)}
+ if(p.mode==='deck'||p.mode==='hook'){const a=this.pickup();warp(p,a.x,a.z)}
  p.mode='foot';p.cargo=false;p.speed=0
  this.aim=null;this.hint='';this.page='paid';this.target=''
  const before=r.punches
@@ -110,7 +111,7 @@ export class Shift {
  this.checkpoint()
  if(r.punches>before)this.punch()
  }
- punch(){this.h.events.emit('pass:punched',this.r.punches);if(this.r.over)this.h.events.emit('pass:taken')}
+ punch(){this.h.events.emit('pass:punched',this.r.punches);if(!this.r.over)this.say('Pass punched · '+this.r.punches+' / 3');if(this.r.over)this.h.events.emit('pass:taken')}
  onDeck(){
  const b=this.berth,d=this.r.sim,off=15+(d.me.i-(d.across-1)/2)*2.5,along=(d.me.bay-1)*13-6
  warp(this.p,(b.a[0]+b.b[0])/2+b.dir[0]*along+b.out[0]*off,(b.a[1]+b.b[1])/2+b.dir[1]*along+b.out[1]*off,'deck')
@@ -131,7 +132,8 @@ export class Shift {
  else me.i=-1
  }else if(this.pressed('clear')){me.i=-1;this.onDeck()}
  }
- lash.advance(d,dt)
+ dispatch(this);lash.advance(d,dt)
+ if(this.s?.p.first&&d.stats.opened>=d.across){this.tally.moves=d.stats.lifts;this.next();return}
  if(d.over){this.tally.moves+=d.stats.lifts;this.tally.result*=lash.result(d);this.next()}
  }
  transfer(dt:number,s:Stage){
@@ -160,6 +162,8 @@ export class Shift {
  if(this.pressed('chart')){this.page=this.page==='chart'?'':'chart';this.dirty=true;return}
  if(this.page){this.menu();return}
  if(!s&&this.pressed('stall')){this.page='stall';this.dirty=true;return}
+ if(s?.kind==='hook'){lift(this,dt);return}
+ if(s?.kind==='sail'){sail(this,dt);return}
  if(s?.kind==='stack'||s?.kind==='reverse'||s?.kind==='drive'||s?.kind==='gate'||s?.kind==='board'||s?.kind==='cross'){work(this,region,dt,s);return}
  if(!s&&freeRide(this,region,dt))return
  if(!s&&(this.pressed('board')||this.pressed('act'))){this.board();return}

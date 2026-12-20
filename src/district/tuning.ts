@@ -65,7 +65,7 @@ export const YARD = {
 };
 // ---------------------------------------------------------------- the crane: hook.js
 export const HOOK = {
-  g: 9.81, trolleyMax: 3.0, trolleyAcc: 1.3, hoistMax: 2.2, ropeMin: 4, ropeMax: 34, damping: 0.11,
+  departS:14, g: 9.81, trolleyMax: 3.0, trolleyAcc: 1.3, hoistMax: 2.2, ropeMin: 4, ropeMax: 34, damping: 0.11,
   landTolM: 0.35, landTolSignallerM: 0.7, landSwingM: 0.35, landSpeed: 0.75, knockSpeed: 1.5, cellClearM: 3.2,
   gantryX: { laneA: -6, laneB: -10.5, apron: -16, shipFrom: 4, shipTo: 30 },
   derrickX: { laneA: -5, laneB: -9, apron: -13, shipFrom: 3, shipTo: 18 },

@@ -14,3 +14,8 @@
 - Yard and rail handling, deliveries, a chart, road traffic, crossings and wakes, energy, dues, mess, tea, tools and yard tickets. Built and bought tea, then rowed from Sadarghat with no console errors.
 - Local traffic uses a limited set of nearby lanes. The depot lines up the trailer before the last 12 m of reversing. The stall, sleep and a free sampan can be reached directly between shifts. The yard grid drives the simulation while the yard behind it is static.
 - Next are crane handling and the turn-round.
+
+## 4. Control gantries and derricks and sail on high water
+- Crane physics, moving load, slow controls, signaller target, dispatching the gang, try-outs, tug departure and the pass flow. Production build opened, booked the haul and paused without console errors.
+- Both cranes use the supplied trolley axis. A separate spreader shows the lift while the model jib stays fixed. The job can skip waiting at the end of the turn-round. The full crane and pass play-through stays for milestone 8.
+- Next are lighters and cyclone signals.

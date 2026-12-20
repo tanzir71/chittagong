@@ -1,3 +1,4 @@
+import {Rig} from './rig'
 import * as T from 'three'
 import {buildPatch} from './terrain.js'
 import {Kit,batch,clearPatch} from './kit'
@@ -15,6 +16,7 @@ export class View {
  frame={scene:this.scene,camera:this.camera}
  sun=new T.DirectionalLight()
  sky=new T.HemisphereLight()
+ rig:Rig
  kit:Kit
  patch=new T.Group()
  sea=new T.Group()
@@ -38,7 +40,7 @@ export class View {
  viewM=50
  mood=MOOD.day
  constructor(readonly h:Host,readonly w:World){
- this.kit=new Kit(h.assets)
+ this.kit=new Kit(h.assets);this.rig=new Rig(this.scene,this.kit)
  const {sun,scene,sky}=this
  sun.castShadow=true;sun.shadow.mapSize.setScalar(innerWidth<900?1024:2048);sun.shadow.bias=-.0006;sun.shadow.normalBias=.12
  scene.add(sun,sun.target,sky,this.actor)
@@ -80,7 +82,9 @@ export class View {
  await Promise.all(ships.map(async({b,k,mid}:{b:Berth;k:string;mid:number[]})=>{
  const m=await this.kit.get(k),yaw=Math.atan2(...b.dir),d=k==='feeder'?16.25:15
  const a=mid[0]+b.out[0]*d,c=mid[1]+b.out[1]*d
- wet.put(k,a,0,c,yaw);this.deckHeight.set(b.id,m.getObjectByName('bay_1')!.position.y)
+ const hull=new T.Group();hull.name='ship-'+b.id;sea.add(hull)
+ const ship=batch(this.kit,hull)
+ ship.put(k,a,0,c,yaw);this.deckHeight.set(b.id,m.getObjectByName('bay_1')!.position.y)
  const pt=new T.Vector3(),axis=new T.Vector3(0,1,0),rows=k==='feeder'?10:8
  for(let i=0;i<7;i++){
  const sock=m.getObjectByName('bay_'+i);if(!sock)continue
@@ -88,9 +92,10 @@ export class View {
  for(let j=0;j<rows;j++){
  const offset=(j-(rows-1)/2)*2.5
  for(let t=0;t<Math.round((rows===10?3:1)+(hash(i,j,b.a[0]|0)-.5)*2);t++)
- wet.put('container_40',a+pt.x+b.out[0]*offset,pt.y+.3+t*2.62,c+pt.z+b.out[1]*offset,yaw,1,BOX[Math.floor(hash(i,j,t+31)*BOX.length)])
+ ship.put('container_40',a+pt.x+b.out[0]*offset,pt.y+.3+t*2.62,c+pt.z+b.out[1]*offset,yaw,1,BOX[Math.floor(hash(i,j,t+31)*BOX.length)])
  }
  }
+ await ship.flush()
  }))
  const water=patch.getObjectByName('water');if(water){water.position.y=0;sea.add(water)}
  patch.add(sea);await Promise.all([dry.flush(),wet.flush()])
@@ -99,6 +104,7 @@ export class View {
  }finally{this.busy=false}
  }
  update(g:Shift){
+ this.rig.update(g,this.sea)
  this.motorised=g.r.tools.bike===2
  for(const im of this.traffic.values())im.count=0
  for(const c of g.traffic.cars){
@@ -115,12 +121,12 @@ export class View {
  }
  }
  draw(p:Player,a:number,t:number,level:number){
- const c=this.centre,x=p.px+(p.x-p.px)*a,z=p.pz+(p.z-p.pz)*a,r=this.region,view=p.mode==='sampan'?MOVE.waterViewM:p.mode==='deck'?MOVE.deckViewM:p.mode==='truck'?MOVE.truckViewM:p.mode==='bike'?MOVE.rideViewM:MOVE.footViewM
+ const c=this.centre,x=p.px+(p.x-p.px)*a,z=p.pz+(p.z-p.pz)*a,r=this.region,view=p.mode==='hook'?MOVE.truckViewM:p.mode==='sampan'?MOVE.waterViewM:p.mode==='deck'?MOVE.deckViewM:p.mode==='truck'?MOVE.truckViewM:p.mode==='bike'?MOVE.rideViewM:MOVE.footViewM
  if(!this.busy&&(Math.hypot(c.x-x,c.z-z)>MOVE.refreshM||Math.abs(c.level-level)>MOVE.tideStep||c.view!==view))void this.rebuild(p,level,view)
  const riding=p.mode==='bike'
  const y=p.mode==='sampan'?(level-.5)*2*CLOCK.springAmpM:p.mode==='deck'?(this.deckHeight.get((p as any).berth)??10)+(level-.5)*2*CLOCK.springAmpM+.35:r.isPort(x,z)?QUAY_Y:Math.max(r.height(x,z),r.edge(x,z)>0?2.2:0)
  this.sea.position.y=(level-.5)*2*CLOCK.springAmpM
- this.actor.position.set(x,y+.14,z);this.actor.rotation.y=p.angle
+ this.actor.visible=p.mode!=='hook';this.actor.position.set(x,y+.14,z);this.actor.rotation.y=p.angle
  this.body.visible=p.mode!=='truck'
  this.truck.visible=this.trailer.visible=p.mode==='truck';this.cargo.visible=p.cargo
  if(this.truck.visible){
@@ -150,5 +156,5 @@ export class View {
  x=Math.round(x*res)/res;z=Math.round(z*res)/res
  sun.target.position.set(x,0,z);sun.position.set(x+m.dir[0]*220,m.dir[1]*220,z+m.dir[2]*220)
  }
- dispose(){for(const im of this.traffic.values())im.dispose();clearPatch(this.patch);this.kit.dispose();this.sun.shadow.dispose();this.scene.clear()}
+ dispose(){this.rig.dispose();for(const im of this.traffic.values())im.dispose();clearPatch(this.patch);this.kit.dispose();this.sun.shadow.dispose();this.scene.clear()}
 }

@@ -1,3 +1,5 @@
+import {hookPanel,sailing} from './crane'
+import {can} from '../jobs/run'
 import {yard,stall,chart} from './yard'
 import * as ui from './parts.js'
 import {clockAt,nextHigh,tideStrip} from '../jobs/clock'
@@ -32,7 +34,7 @@ function deck(g:Shift){
  return pane(`${ui.title('Deck · '+d.stats.opened+' of '+d.bays*d.across+' open')}${rows}
  ${ui.body(`${v.rods} rods · ${v.locks} locks · ${d.stats.lifts} lifted`)}
  ${ui.body(d.me.on?`Working · ${Math.ceil(d.me.busy)} s`:d.danger?`Box overhead in ${Math.ceil(LASH.dangerWarnS-d.danger)} s`:'Tap a stack to open it. Step clear for the lift.',d.danger?'red':'mutp')}
- <div class="row g4">${button('act','Open','mustard')}${button('clear','Step clear')}${button('second',d.auto?'Stop auto':'Auto')}</div>`)
+ <div class="row g4">${button('act','Open','mustard')}${button('clear','Step clear')}${button('second',d.auto?'Stop auto':'Auto')}</div>${can(g.r).sendGang?button('crew',d.sent?'Recall the gang':'Send the gang'):''}`)
 }
 export function hud(g:Shift){
  const {r,h,w,p,s}=g,t=r.min,n=h.needs.get(),place=nearest(w,p),j=r.job
@@ -56,6 +58,8 @@ export function hud(g:Shift){
  const progress=s.kind==='haul'?[g.tally.moves+' / '+s.p.n,g.tally.moves/s.p.n]:s.kind==='transfer'?[Math.ceil(SHIFT.transferS-r.stageProgress)+' s',r.stageProgress/SHIFT.transferS]:null
  strip=ui.task(r.jobIndex+1,TITLE[j.type](j),line,progress)
  if(s.kind==='lash')side=deck(g)
+ if(s.kind==='hook')side=hookPanel(g)
+ if(s.kind==='sail')side=sailing(g)
  if(s.kind==='stack')side=yard(g)
  if(s.kind==='board')buttons=button('act','Meet them','mustard')
  if(s.kind==='cross')buttons=button('second',r.sim.engine?'Row':'Engine')
@@ -70,5 +74,5 @@ export function hud(g:Shift){
  return sign+ui.score(r.score,r.streak)+info+ui.mini(map).replace('data-name="Chart window"','data-name="Chart window" data-key="chart"')+strip+side+
  `<div class="pause">${button('chart','Map')} ${button('pause','Pause')}</div><div class="actions row g8">${buttons}</div>`+
  (g.till>r.min&&g.note?`<div class="toast">${ui.chip('ink',ui.body(g.note))}</div>`:'')+
- ui.keys(p.mode==='deck'?[['Arrows','Select'],['Space','Open'],['F','Auto']]:p.mode==='truck'?[['W S','Drive'],['A D','Steer']]:[['WASD','Move'],['Shift','Faster']])
+ ui.keys(p.mode==='hook'?[['A D','Trolley'],['W S','Hoist'],['Space','Lock']]:p.mode==='deck'?[['Arrows','Select'],['Space','Open'],['F','Auto']]:p.mode==='truck'?[['W S','Drive'],['A D','Steer']]:[['WASD','Move'],['Shift','Faster']])
 }
