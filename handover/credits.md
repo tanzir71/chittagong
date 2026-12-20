@@ -27,4 +27,6 @@ Berths, yard blocks and sheds are placed by `handover/tools/map/port.py` along t
 
 ## Music and sounds
 
-Add each one with its licence in milestone 7.
+Four original arrangements for daylight, night, a large shift and the cyclone are played live in the browser. The crane horn, metal lock, sampan engine and rain on steel use original synthesis parameters with ZzFX by Frank Force, MIT. https://github.com/KilledByAPixel/ZzFX
+
+Source and data https://github.com/tanzir71/chittagong

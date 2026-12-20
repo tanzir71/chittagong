@@ -6,14 +6,29 @@ export class Input {
  heldSet=new Set<string>()
  edges=new Set<string>()
  x=0;z=0
+ binding=''
+ rebind:(key:string,action:string)=>void=()=>{}
+ padKeys=new Set<string>()
+ padX=0;padZ=0
+ poll(){
+ const a=navigator.getGamepads?.()[0];if(!a){this.padKeys.clear();this.padX=this.padZ=0;return}
+ this.padX=Math.abs(a.axes[0])>.18?a.axes[0]:0
+ this.padZ=Math.abs(a.axes[1])>.18?a.axes[1]:0
+ const keys=['act','close','second','crew','bike','board','lt','rt','chart','pause','fast','stall','up','down','left','right']
+ for(let i=0;i<keys.length;i++){
+ const k=keys[i]
+ if(a.buttons[i]?.pressed){if(!this.padKeys.has(k))this.press(k);this.padKeys.add(k)}else this.padKeys.delete(k)
+ }
+ }
  press(s:string){this.edges.add(s)}
- held=(s:string)=>this.heldSet.has(s)
+ held=(s:string)=>this.heldSet.has(s)||this.padKeys.has(s)
  pressed=(s:string)=>this.edges.has(s)
- axis=(a:string)=>a==='moveX'||a==='trolley'?this.x+Number(this.held('right'))-Number(this.held('left')):this.z+Number(this.held('down'))-Number(this.held('up'))
+ axis=(a:string)=>a==='moveX'||a==='trolley'?this.padX+this.x+Number(this.held('right'))-Number(this.held('left')):this.padZ+this.z+Number(this.held('down'))-Number(this.held('up'))
  reset=()=>{this.heldSet.clear();this.edges.clear();this.x=this.z=0}
  constructor(){
  addEventListener('blur',this.reset)
  addEventListener('keydown',e=>{
+ if(this.binding){e.preventDefault();const a=this.binding;this.binding='';this.rebind(e.code,a);return}
  if(e.target instanceof HTMLInputElement||e.target instanceof HTMLSelectElement)return
  const s=this.keys[e.code];if(!s)return
  e.preventDefault();if(e.repeat)return

@@ -90,7 +90,7 @@ export class View {
  const patch=new T.Group(),sea=new T.Group()
  try{
  const r=await this.w.region(x,z,size/2+24,level)
- const dry=batch(this.kit,patch),wet=batch(this.kit,sea),seaY=(level-0.5)*2*CLOCK.springAmpM
+ const dry=batch(this.kit,patch,x,z,view),wet=batch(this.kit,sea,x,z,view),seaY=(level-0.5)*2*CLOCK.springAmpM
  const ships=buildPatch(this.w,r,{x,z,size,people:[{}]},patch,this.mood,dry.put,seaY)
  populate(this.w,r,x,z,size,dry.put,wet.put)
  const gate=this.w.place('gate')
@@ -101,7 +101,7 @@ export class View {
  const m=await this.kit.get(k),yaw=Math.atan2(...b.dir),d=k==='feeder'?16.25:15
  const a=mid[0]+b.out[0]*d,c=mid[1]+b.out[1]*d
  const hull=new T.Group();hull.userData.berth=b;hull.name='ship-'+b.id;sea.add(hull)
- const ship=batch(this.kit,hull)
+ const ship=batch(this.kit,hull,x,z,view)
  ship.put(k,a,0,c,yaw);this.deckHeight.set(b.id,m.getObjectByName('bay_1')!.position.y)
  const pt=new T.Vector3(),axis=new T.Vector3(0,1,0),rows=k==='feeder'?10:8
  for(let i=0;i<7;i++){
@@ -128,6 +128,7 @@ export class View {
  const storm=g.s?.kind==='storm'
  if(storm!==this.storm){this.storm=storm;this.setMood(storm?'storm':'day')}
  weather(this,g)
+ if(document.body.classList.contains('reduced')){this.rain.visible=false;U.uSL.value.w=0}
  this.lighter.visible=g.p.mode==='lighter';this.mother.visible=g.s?.kind==='load'
  if(this.lighter.visible&&!this.lighter.userData.loading){
  this.lighter.userData.loading=true
@@ -164,7 +165,7 @@ export class View {
  const c=this.centre,x=p.px+(p.x-p.px)*a,z=p.pz+(p.z-p.pz)*a,r=this.region,view=p.mode==='lighter'?MOVE.waterViewM:p.mode==='hook'?MOVE.truckViewM:p.mode==='sampan'?MOVE.waterViewM:p.mode==='deck'?MOVE.deckViewM:p.mode==='truck'?MOVE.truckViewM:p.mode==='bike'?MOVE.rideViewM:MOVE.footViewM
  if(!this.busy&&(Math.hypot(c.x-x,c.z-z)>MOVE.refreshM||Math.abs(c.level-level)>MOVE.tideStep||c.view!==view))void this.rebuild(p,level,view)
  const riding=p.mode==='bike'
- const y=p.mode==='sampan'||p.mode==='lighter'?(level-.5)*2*CLOCK.springAmpM:p.mode==='deck'?(this.deckHeight.get((p as any).berth)??10)+(level-.5)*2*CLOCK.springAmpM+.35:r.isPort(x,z)?QUAY_Y:Math.max(r.height(x,z),r.edge(x,z)>0?2.2:0)
+ const y=(p.mode==='sampan'||p.mode==='lighter')?(level-.5)*2*CLOCK.springAmpM:p.mode==='deck'?(this.deckHeight.get((p as any).berth)??10)+(level-.5)*2*CLOCK.springAmpM+.35:r.isPort(x,z)?QUAY_Y:Math.max(r.height(x,z),r.edge(x,z)>0?2.2:0)
  this.sea.position.y=(level-.5)*2*CLOCK.springAmpM
  this.actor.visible=p.mode!=='hook'&&p.mode!=='lighter';this.actor.position.set(x,y+.14,z);this.actor.rotation.y=p.angle
  this.body.visible=p.mode!=='truck'
@@ -174,7 +175,7 @@ export class View {
  this.trailer.rotation.y=p.trailer
  this.trailer.position.set(x+Math.sin(p.angle)*a.z-Math.sin(p.trailer)*b.z,y+.14+a.y-b.y,z+Math.cos(p.angle)*a.z-Math.cos(p.trailer)*b.z)
  }
- this.boat.visible=p.mode==='sampan';this.bike.visible=riding&&!this.motorised;this.motor.visible=riding&&this.motorised;this.body.position.y=this.boat.visible?.5:riding?.15:Math.abs(Math.sin(p.stride))*.08
+ this.boat.visible=p.mode==='sampan';this.bike.visible=riding&&!this.motorised;this.motor.visible=riding&&this.motorised;this.body.position.y=this.boat.visible?.5:riding?.15:document.body.classList.contains('reduced')?0:Math.abs(Math.sin(p.stride))*.08
  const l=this.body.getObjectByName('leg_l'),rr=this.body.getObjectByName('leg_r')
  if(l&&rr){l.rotation.x=Math.sin(p.stride)*.45;rr.rotation.x=-l.rotation.x}
  this.follow(x,y,z,p,view,t)

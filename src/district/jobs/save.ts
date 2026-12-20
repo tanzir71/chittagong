@@ -27,7 +27,7 @@ export function makeSaves(storage?: Pick<Storage,'getItem'|'setItem'|'removeItem
     /** Keeps the best runs, best first. Returns the place this one took, from 1, or 0. */
     addRun(row: any) { const l = [...api.runs().filter((x: any) => x.id !== row.id), row].sort((x: any, y: any) => y.score - x.score || y.when - x.when).slice(0, SAVE.keepRuns); write(K.runs, l); return l.findIndex((x: any) => x.id === row.id) + 1; },
     settings() { return read(K.set)?.data || {}; },
-    saveSettings(s: string) { return write(K.set, s); },
+    saveSettings(s: unknown) { return write(K.set, s); },
     /** One string with everything, for a file or the clipboard. */
     exportAll() { return TAG + toB64(pack({ run: api.loadRun(), runs: api.runs(), settings: api.settings() }, 0)); },
     /** Adds past runs, never removes any. Replaces the current run only if asked. */

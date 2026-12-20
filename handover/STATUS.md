@@ -29,3 +29,8 @@
 - Added the annual weather cycle, moving rain, floodlight and searchlight, ambient ship arrivals and departures, additional boats, vehicles, landmarks, items and people, and ship records across runs. Opened the logbook and drove at GCB without console errors.
 - Heat haze uses ground fog, and the night scene uses the closest tower. Traffic and ship schedules are local approximations. Models are seeded by map feature and surface so some placements depend on ground clearance. No visual checks yet.
 - Next are audio, offline use, settings, share PNGs, phone controls, detail levels and credits.
+
+## 7. Add offline play, four music arrangements, accessibility and sharing
+- Added a service worker for offline returns, remapping, controller polling, clear type, warning text, motion and music preferences, safe areas, portrait prompt, PNG download, credits, distance-based geometry and instancing. Updated search and social metadata, README, About me and repository description. Production build opened and played on the bike without console errors.
+- Suno Create showed zero remaining credits. Instead of purchasing credits, the host plays four original arrangements. Effects are synthesised with MIT-licensed ZzFX. No external service is needed to play. No Bangla reader sign-off or text.bn.js is available, so the release stays in English.
+- Next is the final test and balance milestone.

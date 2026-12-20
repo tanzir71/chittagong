@@ -2,9 +2,20 @@
 
 [Play High Water in your browser](https://tanzir71.github.io/chittagong/)
 
-Follow the quay from Port Gate 1 to the Container Terminal in Chittagong, Bangladesh. The Karnaphuli rises and falls as you ride. A minute on the docks takes one second in the game.
+Work a shift on the Karnaphuli River in Chittagong (Chattogram), Bangladesh. Take a job at Port Gate 1, unfasten containers on a ship, drive a trailer to the yard or row passengers across at Sadarghat. A minute on the docks takes one second in the game.
 
-Move with WASD or the arrow keys, press B to take the bicycle and hold Shift to go faster. On a phone, use the stick and the on-screen buttons.
+The ship has a departure time. Open the deck ahead of the crane and keep the load steady as you lower it onto a trailer. A little planning in the yard can save several moves when a truck arrives to collect a buried box.
+
+## Playing a run
+
+- **Start at the board.** Pick one of three shifts. The port bus takes eight seconds if you want to skip a ride. The board also offers try-outs for tickets as you gain experience.
+- **Work with the tide.** Read the tide line before crossing a bar with a loaded lighter. In cyclone season, send the crew to one task while you handle another.
+- **Keep your pass.** Pay for food and training out of your wages. Mess dues and money home come due every fourth evening. Three punches end your run.
+- **Return to a shift.** Progress stays in this browser. The title screen offers Resume, a ship logbook and your best 50 runs. Export saves a text file. Import merges past scores only.
+
+Move with WASD or the arrow keys, press B to take the bicycle and hold Shift to go faster. Press J for jobs, T for the stall, M for the chart and Esc to pause. Use Space or E to act, F for the second action and G for crew. Shift gives fine control of the crane. You can remap keys under Settings. On a phone, play in landscape and use the stick and the on-screen buttons.
+
+The first visit needs a connection. Once the background download finishes, you can return offline in the same browser. The game needs WebGL 2. There’s no account or installation.
 
 ## About me
 

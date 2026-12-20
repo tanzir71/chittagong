@@ -58,6 +58,7 @@ export class Shift {
  if(shop(this))return
  if(this.pressed('close')){this.page='';return}
  if(this.page==='board'){
+ if(this.pressed('down')||this.pressed('up')){this.selected=(this.selected+this.offers.length+(this.pressed('down')?1:-1))%this.offers.length;this.dirty=true}
  if(this.pressed('rest')){act.reroll(r);this.board();return}
  for(let j=0;j<this.offers.length;j++)if(this.pressed(String(j+1))){this.selected=j;this.dirty=true}
  if(this.pressed('act')||this.pressed('enter')){
