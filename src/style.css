@@ -20,3 +20,24 @@ body.ctg-port{margin:0;overflow:hidden;background:var(--ink);color:var(--paper);
  .actions{bottom:46px;left:auto;right:16px;transform:none;flex-wrap:wrap;justify-content:flex-end;max-width:40%}
  }
 }
+.ctg-port {
+ .board{background:var(--ink);position:absolute;right:0;top:0;bottom:0;padding:24px 32px 46px;max-width:100%;justify-content:safe center;overflow:auto;touch-action:pan-y;pointer-events:auto}
+ .side{position:absolute;right:24px;top:122px;max-width:calc(100% - 36px);max-height:calc(100% - 174px);overflow:auto;pointer-events:auto;touch-action:pan-y;z-index:2}
+ .offer{cursor:pointer;text-align:left;background:none;padding:6px 10px 10px}
+ .offer img{object-fit:none;width:90px;height:70px}
+ .pause{position:absolute;top:74px;right:24px}
+ .toast{position:absolute;top:26%;left:50%;transform:translateX(-50%);pointer-events:none}
+ .cell{border:none;padding:0;background:none;cursor:pointer}
+ .selected{outline:3px solid var(--teal);outline-offset:1px}
+ .side [data-name="Perforation"]{max-width:300px}
+ .side{width:max-content}
+ .side>.col{max-width:min(430px,92vw)}
+ @media(max-height:580px),(max-width:900px){
+ .side{right:12px;top:98px;max-height:calc(100dvh - 140px)}
+ .board{padding:10px 12px 38px;gap:4px}
+ .offer{padding:2px 6px;gap:4px}
+ .offer img{display:none}
+ .pause{right:8px;top:66px}
+ [data-name="Job strip"]{top:8px!important;left:44%!important;transform:none!important}
+ }
+}

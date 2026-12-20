@@ -94,3 +94,5 @@ export const STORM = {
 export const SAMPAN = { mps: 2.4, engineMps: 4.2, fare: 20, seats: 8, wakeWarnS: 3, tipShare: 0.25 };
 
 export const MOVE = {stepS:1/60, bikeSprintMps:10, footViewM:50, rideViewM:70, truckViewM:90, waterViewM:110, deckViewM:34, gateWidthM:16, cameraLeadM:6, reachM:14, eyeM:1.15, refreshM:32, tideStep:0.04, accelerationPerS:6}
+
+export const SHIFT={transferS:8,truckTurnDegS:45,emptyMps:11,reverseMps:4,truckPickupM:15,loadS:2,unloadS:2,truckAccelS:2,truckBrakeS:.65,trailerLengthM:10,deckStepS:.18,hudS:.2}

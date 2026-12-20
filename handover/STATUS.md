@@ -4,3 +4,8 @@
 - Built the static host, district, tide, streaming map, instanced quays and ships, controls and pixel HUD. Production build opened at Gate 1 and the bicycle moved without console errors.
 - Used the folder name for the public repository and the GitHub author's name and portfolio for About me. Keeping the working handover and design references local except for status and credits. Bangla is pending local review. Simplified fence and vehicle limits, initial ships fixed at berth. Detailed optimisation is due in 7.
 - Next up are the board, lashing, hauling and saved runs.
+
+## 2. Book shifts, lash decks, haul containers and resume runs
+- Ported the seeded generator, site, run, deck, clock and save functions. Title, character/season/seed choices, pause, history, exports, pass ending and tally slip are live. Opened the production game, booked J-3 and started a stack after riding the port bus without console errors.
+- The board can be called from anywhere, the 8 s bus is optional on shorter rides, and the deck groups rods and locks per stack as in the reference. A selectable auto mode works stacks in order. The deck view shows progress in the grid. The 3D load animation is still simplified. Import adds history only.
+- Next are yard, delivery, crossings, traffic and the shops.

@@ -3,7 +3,10 @@ import doors from '../doors.json'
 import {View} from './render/view'
 import {openWorld} from './world/world.js'
 import type {World} from './world/types'
-import {move,player,warp} from './sim/motion'
+import {Shift} from './jobs/shift'
+import {sitesFrom} from './jobs/sites'
+import {SHIFT} from './tuning'
+import {player,warp} from './sim/motion'
 import {tideLevel} from './jobs/clock'
 import {hud} from './ui/hud'
 export class Port implements DistrictModule {
@@ -14,12 +17,16 @@ export class Port implements DistrictModule {
  host!:Host
  world!:World
  view!:View
- p=player()
+ game!:Shift
+ get p(){return this.game.p}
  dirty=true
  next=0
  get level(){return tideLevel(this.host.clock.now(),this.host.clock.tidePhase())}
  async load(h:Host){
  this.host=h;this.world=await openWorld(h.assets) as World;this.view=new View(h,this.world)
+ const routes=await fetch(h.assets.url('ctg-port/world/routes.json')).then(r=>r.json())
+ this.game=new Shift(h,this.world,sitesFrom(this.world.places,this.world.port,routes),routes)
+ h.uiRoot.onclick=e=>{const a=(e.target as Element).closest<HTMLElement>('[data-key]')?.dataset.key;if(a)this.game.command(a)}
  await this.view.start(this.p,this.level);h.events.emit('district:ready')
  }
  contains(at:LonLat){
@@ -31,18 +38,23 @@ export class Port implements DistrictModule {
  this.dirty=true
  }
  step(dt:number){
- const p=this.p,h=this.host
- p.px=p.x;p.pz=p.z
- if(h.input.pressed('bike')){p.mode=p.mode==='bike'?'foot':'bike';this.dirty=true}
- move(h,this.world,this.view.region,p,this.level,dt)
+ if(this.view.busy&&Math.hypot(this.p.x-this.view.centre.x,this.p.z-this.view.centre.z)>80)return
+ this.game.step(dt,this.view.region)
  }
  render(a:number){
  const h=this.host,t=h.clock.now()
- if(t>=this.next||this.dirty){this.dirty=false;this.next=t+.5;h.uiRoot.innerHTML=hud(h,this.world,this.p)}
+ if(t>=this.next||this.dirty||this.game.dirty){this.dirty=false;this.game.dirty=false;this.next=t+SHIFT.hudS
+ const html=hud(this.game);if(html!==this.previous){this.previous=html;h.uiRoot.innerHTML=html}}
  return this.view.draw(this.p,a,t,this.level)
  }
  leave(){const [lon,lat]=this.world.geo.toLonLat(this.p.x,this.p.z);return {lon,lat}}
- save(){return {safePose:this.leave(),player:{...this.p}}}
- restore(data:unknown){Object.assign(this.p,(data as ReturnType<Port['save']>).player)}
+ previous=''
+ save(){return {safePose:this.leave(),player:{...this.p},run:this.game.r,tally:this.game.tally}}
+ 
+ restore(data:unknown){const d=data as ReturnType<Port['save']>
+ this.game.r=d.run;this.game.page='';this.game.action='';this.game.note='';this.game.aim=null;this.game.hint=''
+ Object.assign(this.p,player(),d.player??{who:d.run.who==='woman'?'docker_woman':'docker'})
+ if(d.tally)this.game.tally=d.tally
+ void this.view.dress(this.p);this.dirty=true}
  dispose(){this.view.dispose();this.host.uiRoot.replaceChildren()}
 }

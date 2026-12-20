@@ -3,7 +3,7 @@ export type XY=[number,number]
 export type Point={x:number,z:number}
 export interface Place extends Point {id:number; key:string; kind:string; en:string; spot:string; r:number; road:XY; board?:XY; stall?:XY; ghat?:Point & {out:XY}; yard?:any; pontoons?:XY[]}
 export interface Berth {id:string; a:XY; b:XY; dir:XY; out:XY; len:number; term:string; kind:string}
-export interface Block {id:string; a:XY; dir:XY; across:XY; bays:number;rows:number;tiers:number}
+export interface Block {kind:string;reefer?:boolean;id:string; a:XY; dir:XY; across:XY; bays:number;rows:number;tiers:number}
 export interface Line {c:string;p:XY[]}
 type WorldData=Awaited<ReturnType<typeof openWorld>>
 export type World=Omit<WorldData,'places'|'roads'|'port'|'place'> & {places:Place[];roads:Line[];port:{blocks:Block[];berths:Berth[];lanes:Line[];gates:{p:XY;dir:XY}[];terminals:any[];sheds:any[]};place:(key:string)=>Place}

@@ -1,7 +1,7 @@
-import {MOVE,PACE} from '../tuning'
+import {MOVE,PACE,SHIFT} from '../tuning'
 import type {Region, World} from '../world/types'
 import type {Host} from '../../district'
-export const player=()=>({x:5041.9,z:2237,px:5041.9,pz:2237,angle:0.8,vx:0,vz:0,speed:0,mode:'foot',who:'docker',stride:0})
+export const player=()=>({x:5041.9,z:2237,px:5041.9,pz:2237,angle:0.8,vx:0,vz:0,speed:0,mode:'foot',cargo:false,trailer:0,who:'docker',stride:0})
 export type Player=ReturnType<typeof player>
 export function warp(p:Player,x:number,z:number,mode='foot'){
  p.x=p.px=x;p.z=p.pz=z;p.vx=p.vz=p.speed=0;p.mode=mode
@@ -34,4 +34,14 @@ export function move(h:Host,w:World,r:Region,p:Player,tide:number,dt:number,boos
  if(canEnter(w,r,p,p.x,nz,tide))p.z=nz;else p.vz=0
  p.speed=Math.hypot(p.vx,p.vz)
  if(p.speed>.05){p.angle=Math.atan2(p.vx,p.vz);p.stride+=p.speed*dt*4}
+}
+
+export function drive(h:Host,w:World,r:Region,p:Player,tide:number,dt:number,slow=1){
+ const x=h.input.axis('moveX'),z=-h.input.axis('moveZ')
+ const v=(z>0?p.cargo?PACE.truck:SHIFT.emptyMps:SHIFT.reverseMps)*slow*z
+ p.speed+=(v-p.speed)*Math.min(1,dt/(Math.abs(v)>Math.abs(p.speed)?SHIFT.truckAccelS:SHIFT.truckBrakeS))
+ p.angle-=x*dt*SHIFT.truckTurnDegS*Math.PI/180*(p.speed<-.1?-1:1)
+ p.trailer+=Math.sin(p.angle-p.trailer)*Math.abs(p.speed)*dt/SHIFT.trailerLengthM
+ const nx=p.x+Math.sin(p.angle)*p.speed*dt,nz=p.z+Math.cos(p.angle)*p.speed*dt
+ if(canEnter(w,r,p,nx,nz,tide)){p.x=nx;p.z=nz}else p.speed=0
 }

@@ -19,6 +19,10 @@ export class View {
  sea=new T.Group()
  actor=new T.Group()
  body=new T.Group()
+ truck=new T.Group()
+ trailer=new T.Group()
+ cargo=new T.Group()
+ deckHeight=new Map<string,number>()
  bike=new T.Group()
  region!:Region
  busy=false
@@ -45,8 +49,11 @@ export class View {
  await Promise.all([this.rebuild(p,level,MOVE.footViewM),this.dress(p)])
  }
  async dress(p:Player){
- const [human,bike]=await Promise.all([this.kit.get(p.who),this.kit.get('bicycle')])
- this.actor.clear();this.body=human.clone();this.bike=bike.clone();this.body.scale.setScalar(MOVE.eyeM);this.actor.add(this.body,this.bike)
+ const [human,bike,cab,tail,box]=await Promise.all([p.who,'bicycle','prime_mover','trailer_40','container_40'].map(k=>this.kit.get(k)))
+ this.trailer.removeFromParent();this.truck=cab.clone();this.trailer=tail.clone();this.cargo=box.clone()
+ this.trailer.add(this.cargo);this.cargo.position.copy(this.trailer.getObjectByName('cargo_0')!.position)
+ this.scene.add(this.trailer)
+ this.actor.clear();this.body=human.clone();this.bike=bike.clone();this.body.scale.setScalar(MOVE.eyeM);this.actor.add(this.body,this.bike,this.truck)
  }
  async rebuild(p:Player,level:number,view:number){
  if(this.busy)return
@@ -64,7 +71,7 @@ export class View {
  await Promise.all(ships.map(async({b,k,mid}:{b:Berth;k:string;mid:number[]})=>{
  const m=await this.kit.get(k),yaw=Math.atan2(...b.dir),d=k==='feeder'?16.25:15
  const a=mid[0]+b.out[0]*d,c=mid[1]+b.out[1]*d
- wet.put(k,a,0,c,yaw)
+ wet.put(k,a,0,c,yaw);this.deckHeight.set(b.id,m.getObjectByName('bay_1')!.position.y)
  const pt=new T.Vector3(),axis=new T.Vector3(0,1,0),rows=k==='feeder'?10:8
  for(let i=0;i<7;i++){
  const sock=m.getObjectByName('bay_'+i);if(!sock)continue
@@ -83,12 +90,19 @@ export class View {
  }finally{this.busy=false}
  }
  draw(p:Player,a:number,t:number,level:number){
- const c=this.centre,x=p.px+(p.x-p.px)*a,z=p.pz+(p.z-p.pz)*a,r=this.region,view=p.mode==='bike'?MOVE.rideViewM:MOVE.footViewM
+ const c=this.centre,x=p.px+(p.x-p.px)*a,z=p.pz+(p.z-p.pz)*a,r=this.region,view=p.mode==='deck'?MOVE.deckViewM:p.mode==='truck'?MOVE.truckViewM:p.mode==='bike'?MOVE.rideViewM:MOVE.footViewM
  if(!this.busy&&(Math.hypot(c.x-x,c.z-z)>MOVE.refreshM||Math.abs(c.level-level)>MOVE.tideStep||c.view!==view))void this.rebuild(p,level,view)
  const riding=p.mode==='bike'
- const y=r.isPort(x,z)?QUAY_Y:Math.max(r.height(x,z),r.edge(x,z)>0?2.2:0)
+ const y=p.mode==='deck'?(this.deckHeight.get((p as any).berth)??10)+(level-.5)*2*CLOCK.springAmpM+.35:r.isPort(x,z)?QUAY_Y:Math.max(r.height(x,z),r.edge(x,z)>0?2.2:0)
  this.sea.position.y=(level-.5)*2*CLOCK.springAmpM
  this.actor.position.set(x,y+.14,z);this.actor.rotation.y=p.angle
+ this.body.visible=p.mode!=='truck'
+ this.truck.visible=this.trailer.visible=p.mode==='truck';this.cargo.visible=p.cargo
+ if(this.truck.visible){
+ const a=this.truck.getObjectByName('fifth_wheel')!.position,b=this.trailer.getObjectByName('king_pin')!.position
+ this.trailer.rotation.y=p.trailer
+ this.trailer.position.set(x+Math.sin(p.angle)*a.z-Math.sin(p.trailer)*b.z,y+.14+a.y-b.y,z+Math.cos(p.angle)*a.z-Math.cos(p.trailer)*b.z)
+ }
  this.bike.visible=riding;this.body.position.y=riding?.15:Math.abs(Math.sin(p.stride))*.08
  const l=this.body.getObjectByName('leg_l'),rr=this.body.getObjectByName('leg_r')
  if(l&&rr){l.rotation.x=Math.sin(p.stride)*.45;rr.rotation.x=-l.rotation.x}

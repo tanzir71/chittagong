@@ -20,10 +20,6 @@ export class Input {
  this.heldSet.add(s);this.press(s)
  })
  addEventListener('keyup',e=>this.heldSet.delete(this.keys[e.code]))
- document.addEventListener('click',e=>{
- const a=(e.target as Element).closest<HTMLElement>('[data-key]')?.dataset.key
- if(a)this.press(a)
- })
  const root=document.querySelector('#controls')!
  root.innerHTML='<div class="stick p-slot"><div class="thumb p-paper"></div></div>'
  const stick=root.querySelector<HTMLElement>('.stick')!,thumb=stick.firstElementChild as HTMLElement

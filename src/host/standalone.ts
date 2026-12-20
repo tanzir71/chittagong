@@ -1,3 +1,5 @@
+import {Screens} from './screens'
+import './menu.css'
 import * as T from 'three'
 import type {Host,HostEvent,DistrictModule} from '../district'
 import {Input} from './input'
@@ -17,17 +19,20 @@ export function standalone(district:DistrictModule){
  storage:{getItem:k=>localStorage.getItem(prefix+k),setItem:(k,v)=>localStorage.setItem(prefix+k,v),removeItem:k=>localStorage.removeItem(prefix+k)},
  events:{emit:(n,d)=>listeners.get(n)?.forEach(fn=>fn(d)),on:(n,fn)=>{if(!listeners.has(n))listeners.set(n,new Set());listeners.get(n)!.add(fn);return ()=>listeners.get(n)?.delete(fn)}}
  }
+ const screens=new Screens(host,district,state,input)
+ document.addEventListener('click',e=>{if((e.target as Element).closest('[data-key="pause"]'))input.press('pause')})
  const timer=new T.Timer();timer.connect(document)
  let acc=0
  function tick(){
  timer.update();acc+=Math.min(.25,timer.getDelta())
- while(acc>=MOVE.stepS){district.step(MOVE.stepS);state.min+=MOVE.stepS;input.edges.clear();acc-=MOVE.stepS}
+ while(acc>=MOVE.stepS){if(screens.tick()){district.step(MOVE.stepS);state.min+=MOVE.stepS;}input.edges.clear();acc-=MOVE.stepS}
+ if(screens.mode)return
  const {scene,camera}=district.render(acc/MOVE.stepS)
  renderer.render(scene,camera)
  }
  return async()=>{
  await district.load(host);district.enter({lon:91.806,lat:22.303},'start')
- document.querySelector<HTMLElement>('#menu')!.hidden=true
+ screens.show('title')
  renderer.setAnimationLoop(tick)
  }
 }
