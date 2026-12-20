@@ -1,3 +1,4 @@
+import {yard,stall,chart} from './yard'
 import * as ui from './parts.js'
 import {clockAt,nextHigh,tideStrip} from '../jobs/clock'
 import type {Host} from '../../district'
@@ -36,6 +37,8 @@ function deck(g:Shift){
 export function hud(g:Shift){
  const {r,h,w,p,s}=g,t=r.min,n=h.needs.get(),place=nearest(w,p),j=r.job
  const sign=ui.placeTide(place.en,`${seasonOf(r)} · Day ${clockAt(t).day} · ${hm(t)}`,'',[tideStrip(t,r.phase),0,null,j?.highWater?'Sails '+hm(j.highWater.min):'High '+hm(nextHigh(t,r.phase).min)])
+ if(g.page==='stall')return sign+stall(g)
+ if(g.page==='chart')return chart(g)
  if(g.page==='board')return sign+board(g)
  if(g.page==='paid')return sign+pane(`${ui.title('Tally slip')}${ui.rule}${ui.body(g.note)}${ui.taka(r.money)}${ui.punches(r.punches,1)}${button('board','Next shift','mustard')}${button('close','Walk away')}`)
  const map=`<img alt="" class="abs px" width="2304" height="2560" src="${h.assets.url('ctg-port/ui/chart_2x.png')}" style="left:${Math.round(62-p.x/4)}px;top:${Math.round(62-p.z/4)}px">`
@@ -53,14 +56,19 @@ export function hud(g:Shift){
  const progress=s.kind==='haul'?[g.tally.moves+' / '+s.p.n,g.tally.moves/s.p.n]:s.kind==='transfer'?[Math.ceil(SHIFT.transferS-r.stageProgress)+' s',r.stageProgress/SHIFT.transferS]:null
  strip=ui.task(r.jobIndex+1,TITLE[j.type](j),line,progress)
  if(s.kind==='lash')side=deck(g)
+ if(s.kind==='stack')side=yard(g)
+ if(s.kind==='board')buttons=button('act','Meet them','mustard')
+ if(s.kind==='cross')buttons=button('second',r.sim.engine?'Row':'Engine')
+ if(s.kind==='reverse')buttons=button('reset','Line up again')
  if(s.kind==='go')buttons=button('bus','Port bus · 8 s')
  }
- if(!s)buttons=button('board','J · Jobs','mustard')
- if(!s||s.kind==='go')buttons+=button('bike',p.mode==='bike'?'B · Walk':'B · Bicycle')
- const mode=p.mode==='truck'?(p.cargo?'Laden':'Empty'):p.mode==='bike'?'Bicycle':p.mode==='deck'?'On deck':'On foot'
+ if(!s)buttons=button('board','J · Jobs','mustard')+button('stall','T · Stall')+button('boat',p.mode==='sampan'?'Ashore':'Sampan')
+ if(!s&&p.mode==='sampan')buttons+=button('second',p.cargo?'Row':'Engine')
+ if((!s&&p.mode!=='sampan')||s?.kind==='go')buttons+=button('bike',p.mode==='bike'?'B · Walk':'B · Bicycle')
+ const mode=p.mode==='sampan'?'Sampan':p.mode==='truck'?(p.cargo?'Laden':'Empty'):p.mode==='bike'?'Bicycle':p.mode==='deck'?'On deck':'On foot'
  const info=ui.state({meters:[n.energy,n.fuel],speed:Math.abs(p.speed)*9,v:Math.round(Math.abs(p.speed)*3.6),unit:'km/h',note:g.hint||mode})
- return sign+ui.score(r.score,r.streak)+info+ui.mini(map)+strip+side+
- `<div class="pause">${button('pause','Pause')}</div><div class="actions row g8">${buttons}</div>`+
+ return sign+ui.score(r.score,r.streak)+info+ui.mini(map).replace('data-name="Chart window"','data-name="Chart window" data-key="chart"')+strip+side+
+ `<div class="pause">${button('chart','Map')} ${button('pause','Pause')}</div><div class="actions row g8">${buttons}</div>`+
  (g.till>r.min&&g.note?`<div class="toast">${ui.chip('ink',ui.body(g.note))}</div>`:'')+
  ui.keys(p.mode==='deck'?[['Arrows','Select'],['Space','Open'],['F','Auto']]:p.mode==='truck'?[['W S','Drive'],['A D','Steer']]:[['WASD','Move'],['Shift','Faster']])
 }

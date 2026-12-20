@@ -1,7 +1,8 @@
 import * as T from 'three'
 import {buildPatch} from './terrain.js'
 import {Kit,batch,clearPatch} from './kit'
-import {U,MOOD,BOX} from './look.js'
+import type {Shift} from '../jobs/shift'
+import {propMat,U,MOOD,BOX} from './look.js'
 import {hash,QUAY_Y} from '../world/world.js'
 import {MOVE,CLOCK} from '../tuning'
 import type {Host} from '../../district'
@@ -17,6 +18,12 @@ export class View {
  kit:Kit
  patch=new T.Group()
  sea=new T.Group()
+ traffic=new Map<string,T.InstancedMesh>()
+ loading=new Set<string>()
+ dummy=new T.Object3D()
+ boat=new T.Group()
+ motor=new T.Group()
+ motorised=false
  actor=new T.Group()
  body=new T.Group()
  truck=new T.Group()
@@ -54,6 +61,8 @@ export class View {
  this.trailer.add(this.cargo);this.cargo.position.copy(this.trailer.getObjectByName('cargo_0')!.position)
  this.scene.add(this.trailer)
  this.actor.clear();this.body=human.clone();this.bike=bike.clone();this.body.scale.setScalar(MOVE.eyeM);this.actor.add(this.body,this.bike,this.truck)
+ const [boat,motor]=await Promise.all(['sampan','motorbike'].map(k=>this.kit.get(k)))
+ this.boat=boat.clone();this.motor=motor.clone();this.actor.add(this.boat,this.motor)
  }
  async rebuild(p:Player,level:number,view:number){
  if(this.busy)return
@@ -89,11 +98,27 @@ export class View {
  clearPatch(this.patch);this.patch=patch;this.sea=sea;this.scene.add(patch)
  }finally{this.busy=false}
  }
+ update(g:Shift){
+ this.motorised=g.r.tools.bike===2
+ for(const im of this.traffic.values())im.count=0
+ for(const c of g.traffic.cars){
+ const k=c.kind,im=this.traffic.get(k)
+ if(!im){
+ if(!this.loading.has(k)){this.loading.add(k);void this.kit.geometry(k).then(geo=>{
+ const o=new T.InstancedMesh(geo,propMat,40);o.count=0;o.frustumCulled=false;o.castShadow=o.receiveShadow=true
+ this.traffic.set(k,o);this.scene.add(o)
+ })}
+ continue
+ }
+ const d=this.dummy;d.position.set(c.x,c.y,c.z);d.rotation.y=c.angle;d.updateMatrix()
+ im.setMatrixAt(im.count++,d.matrix);im.instanceMatrix.needsUpdate=true
+ }
+ }
  draw(p:Player,a:number,t:number,level:number){
- const c=this.centre,x=p.px+(p.x-p.px)*a,z=p.pz+(p.z-p.pz)*a,r=this.region,view=p.mode==='deck'?MOVE.deckViewM:p.mode==='truck'?MOVE.truckViewM:p.mode==='bike'?MOVE.rideViewM:MOVE.footViewM
+ const c=this.centre,x=p.px+(p.x-p.px)*a,z=p.pz+(p.z-p.pz)*a,r=this.region,view=p.mode==='sampan'?MOVE.waterViewM:p.mode==='deck'?MOVE.deckViewM:p.mode==='truck'?MOVE.truckViewM:p.mode==='bike'?MOVE.rideViewM:MOVE.footViewM
  if(!this.busy&&(Math.hypot(c.x-x,c.z-z)>MOVE.refreshM||Math.abs(c.level-level)>MOVE.tideStep||c.view!==view))void this.rebuild(p,level,view)
  const riding=p.mode==='bike'
- const y=p.mode==='deck'?(this.deckHeight.get((p as any).berth)??10)+(level-.5)*2*CLOCK.springAmpM+.35:r.isPort(x,z)?QUAY_Y:Math.max(r.height(x,z),r.edge(x,z)>0?2.2:0)
+ const y=p.mode==='sampan'?(level-.5)*2*CLOCK.springAmpM:p.mode==='deck'?(this.deckHeight.get((p as any).berth)??10)+(level-.5)*2*CLOCK.springAmpM+.35:r.isPort(x,z)?QUAY_Y:Math.max(r.height(x,z),r.edge(x,z)>0?2.2:0)
  this.sea.position.y=(level-.5)*2*CLOCK.springAmpM
  this.actor.position.set(x,y+.14,z);this.actor.rotation.y=p.angle
  this.body.visible=p.mode!=='truck'
@@ -103,7 +128,7 @@ export class View {
  this.trailer.rotation.y=p.trailer
  this.trailer.position.set(x+Math.sin(p.angle)*a.z-Math.sin(p.trailer)*b.z,y+.14+a.y-b.y,z+Math.cos(p.angle)*a.z-Math.cos(p.trailer)*b.z)
  }
- this.bike.visible=riding;this.body.position.y=riding?.15:Math.abs(Math.sin(p.stride))*.08
+ this.boat.visible=p.mode==='sampan';this.bike.visible=riding&&!this.motorised;this.motor.visible=riding&&this.motorised;this.body.position.y=this.boat.visible?.5:riding?.15:Math.abs(Math.sin(p.stride))*.08
  const l=this.body.getObjectByName('leg_l'),rr=this.body.getObjectByName('leg_r')
  if(l&&rr){l.rotation.x=Math.sin(p.stride)*.45;rr.rotation.x=-l.rotation.x}
  this.follow(x,y,z,p,view,t)
@@ -125,5 +150,5 @@ export class View {
  x=Math.round(x*res)/res;z=Math.round(z*res)/res
  sun.target.position.set(x,0,z);sun.position.set(x+m.dir[0]*220,m.dir[1]*220,z+m.dir[2]*220)
  }
- dispose(){clearPatch(this.patch);this.kit.dispose();this.sun.shadow.dispose();this.scene.clear()}
+ dispose(){for(const im of this.traffic.values())im.dispose();clearPatch(this.patch);this.kit.dispose();this.sun.shadow.dispose();this.scene.clear()}
 }

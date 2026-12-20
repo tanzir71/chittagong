@@ -1,3 +1,5 @@
+import {Traffic} from '../sim/traffic'
+import {prepare,work,shop,freeRide} from '../sim/industry'
 import type {Host} from '../../district'
 import {type Player,move,drive,warp,player} from '../sim/motion'
 import {type Point,type World,type Region,nearest} from '../world/types'
@@ -5,13 +7,14 @@ import {type Job,type Run,type Site,type Stage} from './types'
 import {act,newRun,offersFor,toolAdds,clockOf} from './run'
 import * as lash from '../sim/lash'
 import {TITLE,STAGE} from '../ui/text.en'
-import {MOVE,SHIFT,CARE} from '../tuning'
+import {MOVE,SHIFT,CARE,ROADWORK} from '../tuning'
 import {tideLevel} from './clock'
 
 export const distance=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.z-b.z)
 export type Result={moves:number;people:number;tonnes:number;rehandles:number;result:number}
 const clean=()=>({moves:0,people:0,tonnes:0,rehandles:0,result:1})
 export class Shift {
+ traffic=new Traffic()
  r=newRun({seed:'port',season:'spring'})
  p=player()
  offers:Job[]=[]
@@ -45,11 +48,12 @@ export class Shift {
  board(){
  const r=this.r
  r.siteId=nearest(this.w,this.p).id
- this.offers=offersFor(this.sites,r).filter(j=>['lash','haul'].includes(j.type))
+ this.offers=offersFor(this.sites,r).filter(j=>['lash','haul','sampan','deliver','rail','stack'].includes(j.type))
  this.page='board';this.selected=0;this.dirty=true
  }
  menu(){
  const r=this.r
+ if(shop(this))return
  if(this.pressed('close')){this.page='';return}
  if(this.page==='board'){
  if(this.pressed('rest')){act.reroll(r);this.board();return}
@@ -63,6 +67,7 @@ export class Shift {
  const s=this.s!,r=this.r,j=r.job!,p=this.p,b=this.berth
  this.aim=null;this.hint='';this.target='';this.note=''
  if(s.kind==='go'){this.aim=s;this.target=STAGE.go(s)}
+ prepare(this,s)
  if(s.kind==='lash'){
  r.sim=lash.newDeck({seed:j.id,heat:j.heat,gang:r.aboard.gang,rain:j.twists.includes('rain'),night:clockOf(r).night,lamp:!!r.tools.headlamp,gloves:toolAdds(r,'gloves')})
  Object.assign(r.sim,{cursor:0,auto:false})
@@ -92,7 +97,7 @@ export class Shift {
  const r=this.r,j=r.job!,title=TITLE[j.type](j),p=this.p
  if(p.mode==='deck'){const a=this.pickup();warp(p,a.x,a.z)}
  p.mode='foot';p.cargo=false;p.speed=0
- this.aim=null;this.hint='';this.page='paid'
+ this.aim=null;this.hint='';this.page='paid';this.target=''
  const before=r.punches
  if(ok){
  const {pay,score,ticket,late}=act.complete(r,this.tally)
@@ -146,16 +151,23 @@ export class Shift {
  const due=act.time(r,dt,!!r.job||p.speed>0)
  if(due){this.say('Dues paid · '+due.paid+' taka');this.sync();if('short' in due){this.say('Dues short · Pass punched');this.punch();if(r.over)return}}
  this.play(dt,region)
+ if(!this.page&&['truck','foot','bike'].includes(p.mode))this.traffic.tick(this,region,dt)
  this.action='';this.sync()
  }
  play(dt:number,region:Region){
  const {r,p,h}=this,s=this.s
  if(this.pressed('quit')&&r.job){this.finish(false);return}
+ if(this.pressed('chart')){this.page=this.page==='chart'?'':'chart';this.dirty=true;return}
  if(this.page){this.menu();return}
+ if(!s&&this.pressed('stall')){this.page='stall';this.dirty=true;return}
+ if(s?.kind==='stack'||s?.kind==='reverse'||s?.kind==='drive'||s?.kind==='gate'||s?.kind==='board'||s?.kind==='cross'){work(this,region,dt,s);return}
+ if(!s&&freeRide(this,region,dt))return
  if(!s&&(this.pressed('board')||this.pressed('act'))){this.board();return}
  if(!s||s.kind==='go'){
  if(this.pressed('bike')){p.mode=p.mode==='bike'?'foot':'bike';this.dirty=true}
- move(h,this.w,region,p,this.level,dt,this.slow)
+ const motor=p.mode==='bike'&&r.tools.bike===2
+ if(motor)r.needs.fuel=Math.max(0,r.needs.fuel-p.speed*dt/(ROADWORK.tankL*ROADWORK.litreM))
+ move(h,this.w,region,p,this.level,dt,this.slow*(p.mode==='bike'?(motor&&!r.needs.fuel?.27:toolAdds(r,'bike')||1):1))
  if(s){
  this.aim=s;this.target=STAGE.go(s)
  if(distance(p,s)<s.radiusM){r.siteId=s.site;this.next()}

@@ -95,4 +95,5 @@ export const SAMPAN = { mps: 2.4, engineMps: 4.2, fare: 20, seats: 8, wakeWarnS:
 
 export const MOVE = {stepS:1/60, bikeSprintMps:10, footViewM:50, rideViewM:70, truckViewM:90, waterViewM:110, deckViewM:34, gateWidthM:16, cameraLeadM:6, reachM:14, eyeM:1.15, refreshM:32, tideStep:0.04, accelerationPerS:6}
 
+export const ROADWORK={tankL:4,litreM:4200,wetGrip:0.625,floodMps:3,spacingM:80,trafficMps:5,stopS:2,contactM:2.3,closeM:4.8,spawnM:180,launchM:12,berthM:18,wakeEveryS:34,wakeWarnS:5,boardM:22,reverseM:.5,gateS:3}
 export const SHIFT={transferS:8,truckTurnDegS:45,emptyMps:11,reverseMps:4,truckPickupM:15,loadS:2,unloadS:2,truckAccelS:2,truckBrakeS:.65,trailerLengthM:10,deckStepS:.18,hudS:.2}

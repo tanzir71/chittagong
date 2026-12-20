@@ -6,7 +6,7 @@ export interface Berth {id:string; a:XY; b:XY; dir:XY; out:XY; len:number; term:
 export interface Block {kind:string;reefer?:boolean;id:string; a:XY; dir:XY; across:XY; bays:number;rows:number;tiers:number}
 export interface Line {c:string;p:XY[]}
 type WorldData=Awaited<ReturnType<typeof openWorld>>
-export type World=Omit<WorldData,'places'|'roads'|'port'|'place'> & {places:Place[];roads:Line[];port:{blocks:Block[];berths:Berth[];lanes:Line[];gates:{p:XY;dir:XY}[];terminals:any[];sheds:any[]};place:(key:string)=>Place}
+export type World=Omit<WorldData,'places'|'roads'|'port'|'place'> & {places:Place[];roads:Line[];port:{blocks:Block[];berths:Berth[];lanes:Line[];gates:{term:string;p:XY;dir:XY}[];terminals:any[];sheds:any[]};place:(key:string)=>Place}
 export type Region=Awaited<ReturnType<WorldData['region']>>
 export function nearest(w:World,p:Point) {
  let d=Infinity,r=w.places[0]

@@ -21,6 +21,9 @@ body.ctg-port{margin:0;overflow:hidden;background:var(--ink);color:var(--paper);
  }
 }
 .ctg-port {
+ [data-name="Chart window"]{pointer-events:auto;cursor:pointer}
+ .chart{position:absolute;inset:0;background:var(--teal);pointer-events:auto}
+ .legend{position:absolute;left:16px;top:16px;bottom:36px;overflow:auto;background:var(--ink);padding:12px;touch-action:pan-y}
  .board{background:var(--ink);position:absolute;right:0;top:0;bottom:0;padding:24px 32px 46px;max-width:100%;justify-content:safe center;overflow:auto;touch-action:pan-y;pointer-events:auto}
  .side{position:absolute;right:24px;top:122px;max-width:calc(100% - 36px);max-height:calc(100% - 174px);overflow:auto;pointer-events:auto;touch-action:pan-y;z-index:2}
  .offer{cursor:pointer;text-align:left;background:none;padding:6px 10px 10px}

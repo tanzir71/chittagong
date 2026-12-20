@@ -45,6 +45,7 @@ export class Port implements DistrictModule {
  const h=this.host,t=h.clock.now()
  if(t>=this.next||this.dirty||this.game.dirty){this.dirty=false;this.game.dirty=false;this.next=t+SHIFT.hudS
  const html=hud(this.game);if(html!==this.previous){this.previous=html;h.uiRoot.innerHTML=html}}
+ this.view.update(this.game)
  return this.view.draw(this.p,a,t,this.level)
  }
  leave(){const [lon,lat]=this.world.geo.toLonLat(this.p.x,this.p.z);return {lon,lat}}

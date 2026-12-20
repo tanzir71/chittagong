@@ -9,3 +9,8 @@
 - Ported the seeded generator, site, run, deck, clock and save functions. Title, character/season/seed choices, pause, history, exports, pass ending and tally slip are live. Opened the production game, booked J-3 and started a stack after riding the port bus without console errors.
 - The board can be called from anywhere, the 8 s bus is optional on shorter rides, and the deck groups rods and locks per stack as in the reference. A selectable auto mode works stacks in order. The deck view shows progress in the grid. The 3D load animation is still simplified. Import adds history only.
 - Next are yard, delivery, crossings, traffic and the shops.
+
+## 3. Work the yard, deliver by road and row the Karnaphuli
+- Yard and rail handling, deliveries, a chart, road traffic, crossings and wakes, energy, dues, mess, tea, tools and yard tickets. Built and bought tea, then rowed from Sadarghat with no console errors.
+- Local traffic uses a limited set of nearby lanes. The depot lines up the trailer before the last 12 m of reversing. The stall, sleep and a free sampan can be reached directly between shifts. The yard grid drives the simulation while the yard behind it is static.
+- Next are crane handling and the turn-round.
