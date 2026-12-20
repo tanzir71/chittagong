@@ -19,3 +19,8 @@
 - Crane physics, moving load, slow controls, signaller target, dispatching the gang, try-outs, tug departure and the pass flow. Production build opened, booked the haul and paused without console errors.
 - Both cranes use the supplied trolley axis. A separate spreader shows the lift while the model jib stays fixed. The job can skip waiting at the end of the turn-round. The full crane and pass play-through stays for milestone 8.
 - Next are lighters and cyclone signals.
+
+## 5. Balance lighter cargo and secure the port for cyclone signals
+- Lighter holds, loading and trim, bar depths, crossing decisions, night checks, unloading, weighted cyclone tasks, dispatch and weather. Every job type now available. Built, resumed the port bus, reached J-5 and drove without console errors.
+- The river passage and bar legs use timed transfers and decisions. The storm pickup goes straight to a chosen task after its travel time. The reference simulation closes lighter work at Alert 4 and the remaining work at landfall. Storm evacuation is represented by tasks.
+- Next are seasonal weather, the model set, ship traffic and logbook.

@@ -1,3 +1,4 @@
+import {waterStart,waterside} from '../sim/waterside'
 import {craneStart,dispatch,lift,sail} from '../sim/cranes'
 import {Traffic} from '../sim/traffic'
 import {prepare,work,shop,freeRide} from '../sim/industry'
@@ -49,7 +50,7 @@ export class Shift {
  board(){
  const r=this.r
  r.siteId=nearest(this.w,this.p).id
- this.offers=offersFor(this.sites,r).filter(j=>['lash','haul','sampan','deliver','rail','stack','hook','turnround'].includes(j.type))
+ this.offers=offersFor(this.sites,r)
  this.page='board';this.selected=0;this.dirty=true
  }
  menu(){
@@ -68,7 +69,7 @@ export class Shift {
  const s=this.s!,r=this.r,j=r.job!,p=this.p,b=this.berth
  this.aim=null;this.hint='';this.target='';this.note=''
  if(s.kind==='go'){this.aim=s;this.target=STAGE.go(s)}
- prepare(this,s);craneStart(this)
+ prepare(this,s);craneStart(this);waterStart(this)
  if(s.kind==='lash'){
  r.sim=lash.newDeck({seed:j.id,heat:j.heat,gang:r.aboard.gang,rain:j.twists.includes('rain'),night:clockOf(r).night,lamp:!!r.tools.headlamp,gloves:toolAdds(r,'gloves')})
  Object.assign(r.sim,{cursor:0,auto:false})
@@ -96,6 +97,7 @@ export class Shift {
  }
  finish(ok:boolean,harm=false){
  const r=this.r,j=r.job!,title=TITLE[j.type](j),p=this.p
+ if(p.mode==='lighter'){warp(p,...this.w.place('banglabazar').road)}
  if(p.mode==='deck'||p.mode==='hook'){const a=this.pickup();warp(p,a.x,a.z)}
  p.mode='foot';p.cargo=false;p.speed=0
  this.aim=null;this.hint='';this.page='paid';this.target=''
@@ -162,6 +164,7 @@ export class Shift {
  if(this.pressed('chart')){this.page=this.page==='chart'?'':'chart';this.dirty=true;return}
  if(this.page){this.menu();return}
  if(!s&&this.pressed('stall')){this.page='stall';this.dirty=true;return}
+ if(waterside(this,dt))return
  if(s?.kind==='hook'){lift(this,dt);return}
  if(s?.kind==='sail'){sail(this,dt);return}
  if(s?.kind==='stack'||s?.kind==='reverse'||s?.kind==='drive'||s?.kind==='gate'||s?.kind==='board'||s?.kind==='cross'){work(this,region,dt,s);return}

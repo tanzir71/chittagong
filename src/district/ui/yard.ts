@@ -31,7 +31,7 @@ export function stall(g:Shift){
  const l=r.tools[k as keyof typeof r.tools]
  return `<div class="row sp g12">${u.body(v.en)}${v.price[l]?button(k,'Tk '+v.price[l]):u.body('Owned','mut')}</div>`
  }).join('')
- const tickets=Object.entries(TICKETS).filter(([k])=>k==='yard'||k==='crane').map(([k,v])=>`<div class="row sp g12">${u.body(v.en+' · '+('minJobs' in v?v.minJobs:0)+' jobs')}${r.tickets.includes(k)?u.body('Owned'):button(k,'Tk '+v.price)}</div>`).join('')
+ const tickets=Object.entries(TICKETS).filter(([k])=>k!=='trailer').map(([k,v])=>`<div class="row sp g12">${u.body(v.en+' · '+('minJobs' in v?v.minJobs:0)+' jobs')}${r.tickets.includes(k)?u.body('Owned'):button(k,'Tk '+v.price)}</div>`).join('')
  return `<div class="board col g8"><div class="row sp">${u.title('Gate 1 · Tea stall')}${u.taka(r.money)}</div>
  ${u.body(`Energy ${Math.round(need.energy*100)}% · Fuel ${Math.round(need.fuel*100)}%`)}
  <div class="row g4">${button('tea','Tea '+CARE.tea,'mustard')}${button('meal','Paratha '+CARE.meal)}${button('diesel','Diesel '+CARE.diesel)}</div>

@@ -79,13 +79,13 @@ export const LASH = {
 };
 // ---------------------------------------------------------------- the lighter: lighter.js
 export const LIGHTER = {
-  lightDraftM: 1.9, fullDraftM: 4.6, capacityT: [1200, 2600], grabs: [18, 24], grabEveryS: 8, clearanceM: 0.6,     // a load is 18 to 24 grabs, about three minutes: far quicker than life
+  crewTps:2,travelS:12,lightDraftM: 1.9, fullDraftM: 4.6, capacityT: [1200, 2600], grabs: [18, 24], grabEveryS: 8, clearanceM: 0.6,     // a load is 18 to 24 grabs, about three minutes: far quicker than life
   listMaxDeg: 4.5, trimMaxDeg: 3.0, listPerT: 0.012, trimPerT: 0.006, swellDeg: [0.4, 2.2], spillShare: 0.4,
   cruiseMps: 9, slowMps: 5, aground: { liftS: 6 },
 };
 // ---------------------------------------------------------------- the storm: storm.js
 export const STORM = {
-  alert3To4S: [200, 260], landfallS: [480, 560], winShare: 0.75, perfectShare: 0.92,
+  pickupS:24,alert3To4S: [200, 260], landfallS: [480, 560], winShare: 0.75, perfectShare: 0.92,
   work: { stack: 26, crane: 14, lighter: 8, lines: 12, shed: 10 },
   weight: { stack: 2, crane: 5, lighter: 4, lines: 6, shed: 1 },
   crewRate: 0.55, crewSize: [2, 3], moveMps: 12,     // in the port pickup

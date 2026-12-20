@@ -1,3 +1,4 @@
+import {holds,bars,stormPanel} from './water'
 import {hookPanel,sailing} from './crane'
 import {can} from '../jobs/run'
 import {yard,stall,chart} from './yard'
@@ -60,6 +61,10 @@ export function hud(g:Shift){
  if(s.kind==='lash')side=deck(g)
  if(s.kind==='hook')side=hookPanel(g)
  if(s.kind==='sail')side=sailing(g)
+ if(s.kind==='load')side=holds(g)
+ if(s.kind==='bar')side=bars(g)
+ if(s.kind==='unload')buttons=button('act','Tie up and unload','mustard')
+ if(s.kind==='storm')side=stormPanel(g)
  if(s.kind==='stack')side=yard(g)
  if(s.kind==='board')buttons=button('act','Meet them','mustard')
  if(s.kind==='cross')buttons=button('second',r.sim.engine?'Row':'Engine')
@@ -69,7 +74,7 @@ export function hud(g:Shift){
  if(!s)buttons=button('board','J · Jobs','mustard')+button('stall','T · Stall')+button('boat',p.mode==='sampan'?'Ashore':'Sampan')
  if(!s&&p.mode==='sampan')buttons+=button('second',p.cargo?'Row':'Engine')
  if((!s&&p.mode!=='sampan')||s?.kind==='go')buttons+=button('bike',p.mode==='bike'?'B · Walk':'B · Bicycle')
- const mode=p.mode==='sampan'?'Sampan':p.mode==='truck'?(p.cargo?'Laden':'Empty'):p.mode==='bike'?'Bicycle':p.mode==='deck'?'On deck':'On foot'
+ const mode=p.mode==='lighter'?'Lighter':p.mode==='sampan'?'Sampan':p.mode==='truck'?(p.cargo?'Laden':'Empty'):p.mode==='bike'?'Bicycle':p.mode==='deck'?'On deck':'On foot'
  const info=ui.state({meters:[n.energy,n.fuel],speed:Math.abs(p.speed)*9,v:Math.round(Math.abs(p.speed)*3.6),unit:'km/h',note:g.hint||mode})
  return sign+ui.score(r.score,r.streak)+info+ui.mini(map).replace('data-name="Chart window"','data-name="Chart window" data-key="chart"')+strip+side+
  `<div class="pause">${button('chart','Map')} ${button('pause','Pause')}</div><div class="actions row g8">${buttons}</div>`+

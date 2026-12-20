@@ -1,3 +1,4 @@
+import {list,trim,roll,loaded} from '../sim/lighter'
 import {Rig} from './rig'
 import * as T from 'three'
 import {buildPatch} from './terrain.js'
@@ -23,6 +24,10 @@ export class View {
  traffic=new Map<string,T.InstancedMesh>()
  loading=new Set<string>()
  dummy=new T.Object3D()
+ lighter=new T.Group()
+ mother=new T.Group()
+ rain=new T.LineSegments(new T.BufferGeometry(),new T.LineBasicMaterial({color:'#cfdcd8',transparent:true,opacity:.5}))
+ storm=false
  boat=new T.Group()
  motor=new T.Group()
  motorised=false
@@ -44,6 +49,12 @@ export class View {
  const {sun,scene,sky}=this
  sun.castShadow=true;sun.shadow.mapSize.setScalar(innerWidth<900?1024:2048);sun.shadow.bias=-.0006;sun.shadow.normalBias=.12
  scene.add(sun,sun.target,sky,this.actor)
+ const drops=new Float32Array(600*6)
+ for(let i=0;i<600;i++){
+ const x=hash(i,22)*168-84,y=hash(i,23)*65-10,z=hash(i,24)*168-84
+ drops.set([x,y,z,x-.64,y-1.8,z+.3],6*i)
+ }
+ this.rain.geometry.setAttribute('position',new T.BufferAttribute(drops,3));scene.add(this.rain)
  this.setMood('day')
  }
  setMood(k:keyof typeof MOOD){
@@ -105,6 +116,27 @@ export class View {
  }
  update(g:Shift){
  this.rig.update(g,this.sea)
+ this.rain.visible=this.storm
+ if(this.rain.visible)this.rain.position.set(g.p.x-g.r.min%1*5,7-g.r.min%1*18,g.p.z)
+ const storm=g.s?.kind==='storm'
+ if(storm!==this.storm){this.storm=storm;this.setMood(storm?'storm':'day')}
+ this.lighter.visible=g.p.mode==='lighter';this.mother.visible=g.s?.kind==='load'
+ if(this.lighter.visible&&!this.lighter.userData.loading){
+ this.lighter.userData.loading=true
+ void Promise.all([this.kit.get('lighter'),this.kit.get('bulk_carrier')]).then(([l,b])=>{
+ this.lighter.add(l.clone());this.mother.add(b.clone());this.scene.add(this.lighter,this.mother)
+ })
+ }
+ if(this.lighter.visible){
+ const d=g.r.sim
+ this.lighter.position.set(g.p.x,this.sea.position.y,g.p.z)
+ this.mother.position.set(g.p.x-28,this.sea.position.y,g.p.z)
+ if(this.mother.visible){
+ this.lighter.rotation.z=(list(d)+roll(d))*Math.PI/180;this.lighter.rotation.x=trim(d)*Math.PI/180
+ const cargo=this.lighter.getObjectByName('cargo')
+ if(cargo){cargo.visible=true;cargo.scale.y=Math.max(.01,loaded(d)/d.cap)}
+ }
+ }
  this.motorised=g.r.tools.bike===2
  for(const im of this.traffic.values())im.count=0
  for(const c of g.traffic.cars){
@@ -121,12 +153,12 @@ export class View {
  }
  }
  draw(p:Player,a:number,t:number,level:number){
- const c=this.centre,x=p.px+(p.x-p.px)*a,z=p.pz+(p.z-p.pz)*a,r=this.region,view=p.mode==='hook'?MOVE.truckViewM:p.mode==='sampan'?MOVE.waterViewM:p.mode==='deck'?MOVE.deckViewM:p.mode==='truck'?MOVE.truckViewM:p.mode==='bike'?MOVE.rideViewM:MOVE.footViewM
+ const c=this.centre,x=p.px+(p.x-p.px)*a,z=p.pz+(p.z-p.pz)*a,r=this.region,view=p.mode==='lighter'?MOVE.waterViewM:p.mode==='hook'?MOVE.truckViewM:p.mode==='sampan'?MOVE.waterViewM:p.mode==='deck'?MOVE.deckViewM:p.mode==='truck'?MOVE.truckViewM:p.mode==='bike'?MOVE.rideViewM:MOVE.footViewM
  if(!this.busy&&(Math.hypot(c.x-x,c.z-z)>MOVE.refreshM||Math.abs(c.level-level)>MOVE.tideStep||c.view!==view))void this.rebuild(p,level,view)
  const riding=p.mode==='bike'
- const y=p.mode==='sampan'?(level-.5)*2*CLOCK.springAmpM:p.mode==='deck'?(this.deckHeight.get((p as any).berth)??10)+(level-.5)*2*CLOCK.springAmpM+.35:r.isPort(x,z)?QUAY_Y:Math.max(r.height(x,z),r.edge(x,z)>0?2.2:0)
+ const y=p.mode==='sampan'||p.mode==='lighter'?(level-.5)*2*CLOCK.springAmpM:p.mode==='deck'?(this.deckHeight.get((p as any).berth)??10)+(level-.5)*2*CLOCK.springAmpM+.35:r.isPort(x,z)?QUAY_Y:Math.max(r.height(x,z),r.edge(x,z)>0?2.2:0)
  this.sea.position.y=(level-.5)*2*CLOCK.springAmpM
- this.actor.visible=p.mode!=='hook';this.actor.position.set(x,y+.14,z);this.actor.rotation.y=p.angle
+ this.actor.visible=p.mode!=='hook'&&p.mode!=='lighter';this.actor.position.set(x,y+.14,z);this.actor.rotation.y=p.angle
  this.body.visible=p.mode!=='truck'
  this.truck.visible=this.trailer.visible=p.mode==='truck';this.cargo.visible=p.cargo
  if(this.truck.visible){
@@ -156,5 +188,5 @@ export class View {
  x=Math.round(x*res)/res;z=Math.round(z*res)/res
  sun.target.position.set(x,0,z);sun.position.set(x+m.dir[0]*220,m.dir[1]*220,z+m.dir[2]*220)
  }
- dispose(){this.rig.dispose();for(const im of this.traffic.values())im.dispose();clearPatch(this.patch);this.kit.dispose();this.sun.shadow.dispose();this.scene.clear()}
+ dispose(){this.rain.geometry.dispose();this.rain.material.dispose();this.rig.dispose();for(const im of this.traffic.values())im.dispose();clearPatch(this.patch);this.kit.dispose();this.sun.shadow.dispose();this.scene.clear()}
 }

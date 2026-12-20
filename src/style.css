@@ -30,6 +30,8 @@ body.ctg-port{margin:0;overflow:hidden;background:var(--ink);color:var(--paper);
  .offer img{object-fit:none;width:90px;height:70px}
  .pause{position:absolute;top:74px;right:24px}
  .toast{position:absolute;top:26%;left:50%;transform:translateX(-50%);pointer-events:none}
+ .work{cursor:pointer;background:var(--paper);border:0;color:var(--ink);padding:0 4px;gap:16px}
+ .work.active{color:var(--paper);background:var(--teal)}
  .cell{border:none;padding:0;background:none;cursor:pointer}
  .selected{outline:3px solid var(--teal);outline-offset:1px}
  .side [data-name="Perforation"]{max-width:300px}
