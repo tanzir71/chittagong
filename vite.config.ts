@@ -1,2 +1,2 @@
-import {defineConfig} from 'vite'
-export default defineConfig({base:'./',build:{outDir:'docs',target:'es2022'}})
+import { defineConfig } from 'vite'
+export default defineConfig({ base: './', build: { outDir: 'docs', target: 'es2022' } })

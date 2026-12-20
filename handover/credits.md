@@ -1,6 +1,6 @@
 # Credits and licences
 
-Show the short line on the title screen and the full list on the credits screen.
+High Water is a browser game by Tanzir Rahman.
 
 **Title screen:** Map: OpenStreetMap and Overture Maps, ESA WorldCover, EC JRC/Google, Mapzen terrain
 
@@ -16,7 +16,7 @@ The baked world in `public/ctg-port/world` is a derived database of OpenStreetMa
 
 ## Port layout
 
-Berths, yard blocks and sheds are placed by `handover/tools/map/port.py` along the real quay line. They are a game layout, not survey data. Ship names are invented.
+The berths, yard blocks and sheds follow the real quay line. Their layout is for gameplay only. Ship names are invented.
 
 ## Type, icons, code
 

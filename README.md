@@ -15,6 +15,8 @@ The ship has a departure time. Open the deck ahead of the crane and keep the loa
 
 Move with WASD or the arrow keys, press B to take the bicycle and hold Shift to go faster. Press J for jobs, T for the stall, M for the chart and Esc to pause. Use Space or E to act, F for the second action and G for crew. Shift gives fine control of the crane. You can remap keys under Settings. On a phone, play in landscape and use the stick and the on-screen buttons.
 
+Ships leave on high water. A departure marked +1d falls on the following game day. You can wait for the pilot without losing pay once the ship is ready.
+
 The first visit needs a connection. Once the background download finishes, you can return offline in the same browser. The game needs WebGL 2. There’s no account or installation.
 
 ## About me
@@ -26,5 +28,13 @@ I’m [Tanzir Rahman](https://tanziro.com/). I make browser games about places a
 Use Node.js 22.12+ and run `npm ci`, then `npm run dev`. Run `npm run build` to type-check and generate the static site in `docs/`. GitHub Pages serves that folder from main.
 
 The port is a district module with its own map, rendering and jobs. The standalone host owns input, time, money and the WebGL renderer. The game uses TypeScript, Vite and Three.js 0.187.0.
+
+### Checks
+
+Run `npm test` for the TypeScript simulations, save and district checks, the ten camera routes and the seeded job and balance suite. After building, install the development browsers with `npx playwright install chromium firefox webkit`. Run `npm run test:browser -- desktop phone blocked firefox webkit` for browser checks. The `chrome` and `edge` modes use those browsers if installed. The `stages` mode loads generated checkpoints from the game’s own save format, visits twelve work scenes and downloads a share card. Set `REPORT=1` to count WebGL calls and triangles, and `PICTURES=1` to write screenshots to `test-results/`.
+
+The [milestone notes](handover/STATUS.md) describe the simplifications and what has been tested on emulators. The game is in English while the Bangla copy awaits local review.
+
+## Credits
 
 The port layout and tide table are for play only. Map data © OpenStreetMap contributors via Overture Maps, ESA WorldCover, EC JRC/Google and Mapzen terrain. The derived map is available under ODbL in [public/ctg-port/world](public/ctg-port/world). See [credits](handover/credits.md).

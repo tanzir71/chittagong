@@ -1,17 +1,23 @@
-import {readdir,writeFile} from 'node:fs/promises'
-import {join} from 'node:path'
-async function assets(dir){
- const files=[]
- for(const f of await readdir(join('docs',dir),{withFileTypes:true})){
- const path=dir+f.name
- if(f.isDirectory())files.push(...await assets(path+'/'))
- else if(!path.startsWith('.')&&path!=='sw.js')files.push('./'+path)
- }
- return files
+import { createHash } from 'node:crypto'
+import { readFile } from 'node:fs/promises'
+import { readdir, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
+async function assets(dir) {
+  const files = []
+  for (const f of await readdir(join('docs', dir), { withFileTypes: true })) {
+    const path = dir + f.name
+    if (f.isDirectory()) files.push(...(await assets(path + '/')))
+    else if (!path.startsWith('.') && path !== 'sw.js') files.push('./' + path)
+  }
+  return files
 }
-const files=await assets('')
-const version=files.find(p=>p.endsWith('.js')).split('/').pop()
-await writeFile('docs/sw.js',`
+const files = await assets('')
+const digest = createHash('sha256')
+for (const f of files.sort()) digest.update(f).update(await readFile(join('docs', f)))
+const version = digest.digest('hex').slice(0, 16)
+await writeFile(
+  'docs/sw.js',
+  `
 const key='ctg-port-'+${JSON.stringify(version)}
 const files=${JSON.stringify(files)}
 self.addEventListener('install',e=>e.waitUntil((async()=>{
@@ -29,4 +35,5 @@ self.addEventListener('fetch',e=>{
  const target=e.request.mode==='navigate'?'./index.html':e.request
  e.respondWith(caches.open(key).then(async c=>(await c.match(target,{ignoreSearch:true}))||fetch(e.request)))
 })
-`)
+`,
+)
